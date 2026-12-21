@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Rizxenn" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.Rizxenn" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B1431</item>
+        <item name="android:statusBarColor">#0B1431</item>
+        <item name="android:navigationBarColor">#0B1431</item>
+        <item name="android:colorAccent">#FFC93C</item>
+        <item name="android:textColorHighlight">#66FFC93C</item>
+    </style>
 </resources>

@@ -1,17 +1,18 @@
 # RIZXENN Clone
 
-Aplikasi Android pengganda aplikasi dalam satu tempat.
-Slot clone terpisah, tiap slot punya data WebView sendiri,
-dan ada Broadcast untuk mengirim pesan ke semua slot sekaligus.
+Aplikasi Android untuk memakai banyak akun satu layanan (Muse AI, ChatGPT, Claude, Instagram, TikTok, dll.) dalam satu aplikasi.
 
 ## Fitur
-- Slot clone terpisah (cookie dan storage tiap slot sendiri)
-- Tambah slot baru
-- Broadcast pesan ke semua slot
-- Monitor slot yang sedang terbuka
+- Beranda bergaya modern: pencarian, tab Semua / AI / Sosial / Favorit.
+- Kartu layanan dengan daftar akun (Akun 1, Akun 2, Akun 3, ...), tombol **BUKA**, favorit, ganti nama, hapus.
+- Tiap akun punya sesi login sendiri (WebView multi-profile, androidx.webkit 1.9+).
+- Layar sesi: ganti akun cepat lewat chip di atas, tombol **+ Akun**.
+- **Kirim ke semua akun**: ketik sekali, kirim ke semua akun yang terbuka.
+- Tambah layanan sendiri (nama, URL, kategori).
 
-## Build APK
-Buka folder ini di Android Studio, lalu Build > Build APK.
-APK hasil ada di app/build/outputs/apk/debug/
+## Batasan
+- Butuh Android System WebView versi baru agar sesi benar-benar terpisah. Jika tidak didukung, muncul peringatan dan sesi dipakai bersama.
+- Login Google sering diblokir di WebView; pakai login email/password bila ada.
 
-Syarat: Android Studio, JDK 17, Android SDK 34.
+## Build
+GitHub Actions (`.github/workflows/build-apk.yml`) membuat artifact `RizxennClone-APK`.

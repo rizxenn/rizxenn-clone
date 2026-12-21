@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="RIZXENN Clone" android:theme="@style/Theme.Rizxenn">
-        <activity android:name=".MainActivity" android:exported="true">
+    <application
+        android:label="RIZXENN Clone"
+        android:theme="@style/Theme.Rizxenn">
+        <!-- configChanges: putar layar tidak membuat ulang activity, jadi halaman
+             dan sesi yang sedang terbuka tidak hilang. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
