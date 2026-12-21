@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="RIZXENN Clone"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Rizxenn">
         <!-- configChanges: putar layar tidak membuat ulang activity, jadi halaman
              dan sesi yang sedang terbuka tidak hilang. -->
