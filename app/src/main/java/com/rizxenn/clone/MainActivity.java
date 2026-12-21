@@ -58,8 +58,15 @@ public class MainActivity extends Activity {
 
         Button broadcast = new Button(this);
         broadcast.setText("Broadcast ke Semua Slot");
-        broadcast.setOnClickListener(v -> broadcast(broadcastInput.getText().toString()));
+        broadcast.setOnClickListener(v -> broadcast(broadcastInput.getText().toString(), false));
         root.addView(broadcast);
+
+        // Pemanggil aplikasi: satu prompt dikirim dan langsung di-submit
+        // di semua slot sekaligus, jadi semua slot merespon bersamaan.
+        Button callAll = new Button(this);
+        callAll.setText("Panggil Semua - Kirim Prompt ke Semua Slot");
+        callAll.setOnClickListener(v -> broadcast(broadcastInput.getText().toString(), true));
+        root.addView(callAll);
 
         ScrollView scroll = new ScrollView(this);
         slotBox = new LinearLayout(this);
@@ -106,12 +113,21 @@ public class MainActivity extends Activity {
         slots.add(web);
     }
 
-    private void broadcast(String message) {
+    private void broadcast(String message, boolean autoSend) {
         if (message == null || message.isEmpty()) return;
         String js = "javascript:(function(){"
                 + "var t=document.querySelector('textarea,[contenteditable=\"true\"]');"
-                + "if(t){t.focus();document.execCommand('insertText',false,"
-                + org.json.JSONObject.quote(message) + ");}})()";
+                + "if(!t)return;"
+                + "t.focus();document.execCommand('insertText',false,"
+                + org.json.JSONObject.quote(message) + ");"
+                + (autoSend
+                    ? "setTimeout(function(){"
+                    + "var b=document.querySelector('button[type=\"submit\"],button[aria-label*=\"Send\"],button[aria-label*=\"Kirim\"]');"
+                    + "if(b){b.click();}else{"
+                    + "t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));"
+                    + "}},400);"
+                    : "")
+                + "})()";
         for (WebView web : slots) {
             web.evaluateJavascript(js, null);
         }
