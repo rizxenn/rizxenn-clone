@@ -12,6 +12,7 @@ public class MainActivity extends Activity {
     private HomeView home;
     private SessionView session;
     private RoomView room;
+    private RoomBroadcast roomBroadcast;
     private FrameLayout host;
 
     @Override
@@ -44,14 +45,31 @@ public class MainActivity extends Activity {
     }
 
     private void openRoom() {
-        if (room != null) room.destroy();
-        room = new RoomView(this, store, this::closeRoom);
+        if (roomBroadcast != null) roomBroadcast.destroy();
+        roomBroadcast = new RoomBroadcast(this, store, host);
+        final RoomView[] ref = new RoomView[1];
+        room = new RoomView(this, new RoomView.Host() {
+            @Override public void onSend(String prompt, java.util.List<String> ids, boolean parallel) {
+                roomBroadcast.broadcast(prompt, ids, parallel, ref[0]);
+            }
+            @Override public void onBack() { closeRoom(); }
+        });
+        ref[0] = room;
+        java.util.List<RoomView.Member> members = new java.util.ArrayList<>();
+        for (Store.Service svc : store.services) {
+            if (!Store.CAT_AI.equals(svc.cat)) continue;
+            for (Store.Account a : store.accountsOf(svc.id)) {
+                members.add(new RoomView.Member(a.id, svc.name, a.name));
+            }
+        }
+        room.setMembers(members);
         host.removeAllViews();
-        host.addView(room.view());
+        host.addView(room);
     }
 
     private void closeRoom() {
-        if (room != null) room.destroy();
+        if (roomBroadcast != null) roomBroadcast.destroy();
+        roomBroadcast = null;
         room = null;
         host.removeAllViews();
         host.addView(home.view());
