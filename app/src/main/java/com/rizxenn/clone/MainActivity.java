@@ -11,6 +11,7 @@ public class MainActivity extends Activity {
     private Store store;
     private HomeView home;
     private SessionView session;
+    private RoomView room;
     private FrameLayout host;
 
     @Override
@@ -25,6 +26,13 @@ public class MainActivity extends Activity {
         host.setBackgroundColor(Ui.BG);
         home = new HomeView(this, store, this::openSession);
         host.addView(home.view());
+        android.widget.TextView roomBtn = Ui.button(this, "Ruang Bersama - Panggil Semua AI", true);
+        roomBtn.setOnClickListener(v -> openRoom());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = Ui.dp(24);
+        host.addView(roomBtn, lp);
         setContentView(host);
     }
 
@@ -33,6 +41,21 @@ public class MainActivity extends Activity {
         session = new SessionView(this, store, service, account, this::closeSession);
         host.removeAllViews();
         host.addView(session.view());
+    }
+
+    private void openRoom() {
+        if (room != null) room.destroy();
+        room = new RoomView(this, store, this::closeRoom);
+        host.removeAllViews();
+        host.addView(room.view());
+    }
+
+    private void closeRoom() {
+        if (room != null) room.destroy();
+        room = null;
+        host.removeAllViews();
+        host.addView(home.view());
+        home.refresh();
     }
 
     private void closeSession() {
