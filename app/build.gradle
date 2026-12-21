@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.rizxenn.clone'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.rizxenn.clone"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+}
+dependencies { }
