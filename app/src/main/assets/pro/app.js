@@ -24,7 +24,7 @@ function reload(){ D = J(rz('data'),D); D.services=D.services||[]; D.accounts=D.
 const acc = id=>D.accounts.find(a=>a.id===id);
 const svc = id=>D.services.find(s=>s.id===id);
 const hex = c=>'#'+((c>>>0)&0xffffff).toString(16).padStart(6,'0');
-const av = (s,big)=>{const lg=s&&S.logos&&S.logos[s.id];return lg?`<img class="av" src="${lg}" style="object-fit:cover">`:`<div class="av" style="background:${s?hex(s.color):'#555'}">${esc((s?s.name:'?')[0].toUpperCase())}</div>`};
+const av = (s,accId)=>{const lg=S.logos&&((accId&&S.logos[accId])||(s&&S.logos[s.id]));return lg?`<img class="av" src="${lg}" style="object-fit:cover">`:`<div class="av" style="background:${s?hex(s.color):'#555'}">${esc((s?s.name:'?')[0].toUpperCase())}</div>`};
 function pickLogo(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logos=S.logos||{};S.logos[id]=r.result;save();render();toast('Logo diganti')};r.readAsDataURL(f)};i.click()}
 const CAT = {ai:'AI',social:'Sosial',other:'Lainnya'};
 const day = (off=0)=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -67,7 +67,7 @@ on('open',id=>{rz('open',id)});
 on('room',()=>rz('room',''));
 
 /* ---------- Beranda ---------- */
-const accRow = a=>{const s=svc(a.serviceId);return `<div class="row item"><div class="row grow" data-a="open" data-v="${a.id}">${av(s)}<div class="grow"><div class="ell"><b>${esc(a.name)}</b></div><div class="m ell">${esc(s?s.name:'')}${a.fav?' · ★ Favorit':''}</div></div></div><button class="ib" data-a="accMenu" data-v="${a.id}">${ic('more')}</button></div>`};
+const accRow = a=>{const s=svc(a.serviceId);return `<div class="row item"><div class="row grow" data-a="open" data-v="${a.id}">${av(s,a.id)}<div class="grow"><div class="ell"><b>${esc(a.name)}</b></div><div class="m ell">${esc(s?s.name:'')}${a.fav?' · ★ Favorit':''}</div></div></div><button class="ib" data-a="accMenu" data-v="${a.id}">${ic('more')}</button></div>`};
 function streak(){let n=0,i=dlog(day()).o?0:1;while(dlog(day(i)).o){n++;i++}return n}
 function columns(n,val,label,fmt){
   const data=[...Array(n)].map((_,i)=>{const off=n-1-i;return [day(off),val(dlog(day(off)))]}); const max=Math.max(1,...data.map(d=>d[1]));
@@ -100,6 +100,7 @@ on('cat',v=>{cat=v;render()});
 on('addAcc',id=>{rz('addacc',id);reload();render();toast('Akun baru ditambahkan')});
 on('accMenu',id=>{const a=acc(id);menu(a.name,[
   ['play','Buka sesi',()=>rz('open',id)],
+  ['star','Ganti logo akun',()=>pickLogo(id)],
   ['star',a.fav?'Hapus dari favorit':'Jadikan favorit',()=>{rz('fav',id);reload();render()}],
   ['edit','Ganti nama',()=>ask('Ganti nama akun',[{p:'Nama',v:a.name}],([n])=>{if(!n)return false;rz('renacc',id,n);reload()})],
   ['out','Keluar (hapus login)',()=>confirmBox('Keluar dari '+a.name+'?','Login akun ini dihapus dari aplikasi. Pada HP yang belum mendukung sesi terpisah, login semua akun ikut terhapus.','Keluar',()=>rz('logout',id)),true],
