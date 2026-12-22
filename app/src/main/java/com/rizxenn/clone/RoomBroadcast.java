@@ -234,7 +234,7 @@ final class RoomBroadcast {
                 + "if(changed&&now===last&&!busy())quiet++;else quiet=0;"
                 + "last=now;"
                 + "if(changed&&quiet>=2){clearInterval(t);RizxennRoom.done(now);return;}"
-                + "if(!changed&&!busy()&&n>16){"
+                + "if(!changed&&!busy()&&n>90){"
                 + "clearInterval(t);RizxennRoom.done('');return;}"
                 + "if(n>240){clearInterval(t);"
                 + "if(changed)RizxennRoom.done(now);"
