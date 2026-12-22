@@ -26,6 +26,10 @@ public class ProActivity extends MainActivity implements Runnable {
     @Override
     @Override
     protected void onActivityResult(int request, int result, android.content.Intent data) {
+        if (request == 7002) {
+            if (result == RESULT_OK) startService(new android.content.Intent(this, RizxennVpnService.class));
+            return;
+        }
         if (request == FolderAccess.REQUEST) {
             FolderAccess.onResult(this, result, data);
             return;
@@ -70,6 +74,18 @@ public class ProActivity extends MainActivity implements Runnable {
     }
 
     String handle(String command, String json) {
+        if (command.equals("vpn")) {
+            String act = new org.json.JSONArray(json).optString(0);
+            if ("on".equals(act)) {
+                android.content.Intent prep = android.net.VpnService.prepare(this);
+                if (prep != null) startActivityForResult(prep, 7002);
+                else startService(new android.content.Intent(this, RizxennVpnService.class));
+            } else {
+                android.content.Intent i = new android.content.Intent(this, RizxennVpnService.class);
+                i.setAction("stop"); startService(i);
+            }
+            return "ok";
+        }
         if (command.startsWith("dir")) return FolderAccess.handle(this, command, json);
         try {
             JSONArray args = new JSONArray(json);
