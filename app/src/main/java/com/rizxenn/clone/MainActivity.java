@@ -2,7 +2,12 @@ package com.rizxenn.clone;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 // RIZXENN Clone: satu aplikasi untuk banyak akun.
 // Beranda menampilkan layanan dan akunnya; menekan BUKA membuka layar sesi
@@ -14,6 +19,7 @@ public class MainActivity extends Activity {
     private RoomView room;
     private RoomBroadcast roomBroadcast;
     private FrameLayout host;
+    private TextView roomBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,15 +32,24 @@ public class MainActivity extends Activity {
         host = new FrameLayout(this);
         host.setBackgroundColor(Ui.BG);
         home = new HomeView(this, store, this::openSession);
-        host.addView(home.view());
-        android.widget.TextView roomBtn = Ui.button(this, "Ruang Bersama - Panggil Semua AI", true);
+        roomBtn = Ui.button(this, "Ruang Bersama - Panggil Semua AI", true);
         roomBtn.setOnClickListener(v -> openRoom());
+        showHome();
+        setContentView(host);
+    }
+
+    // Beranda selalu ditampilkan bersama tombol Ruang Bersama. Sebelumnya
+    // tombol itu hanya ditambah sekali di onCreate, jadi setelah kembali
+    // dari sesi atau dari ruang, tombolnya hilang sampai aplikasi dibuka ulang.
+    private void showHome() {
+        host.removeAllViews();
+        host.addView(home.view());
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
+        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         lp.bottomMargin = Ui.dp(24);
         host.addView(roomBtn, lp);
-        setContentView(host);
+        home.refresh();
     }
 
     private void openSession(Store.Service service, Store.Account account) {
@@ -49,44 +64,47 @@ public class MainActivity extends Activity {
         roomBroadcast = new RoomBroadcast(this, store, host);
         final RoomView[] ref = new RoomView[1];
         room = new RoomView(this, new RoomView.Host() {
-            @Override public void onSend(String prompt, java.util.List<String> ids, boolean parallel) {
+            @Override public void onSend(String prompt, List<String> ids, boolean parallel) {
                 roomBroadcast.broadcast(prompt, ids, parallel, ref[0]);
             }
             @Override public void onBack() { closeRoom(); }
         });
         ref[0] = room;
-        java.util.List<RoomView.Member> members = new java.util.ArrayList<>();
+        List<RoomView.Member> members = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
         for (Store.Service svc : store.services) {
             if (!Store.CAT_AI.equals(svc.cat)) continue;
             for (Store.Account a : store.accountsOf(svc.id)) {
                 members.add(new RoomView.Member(a.id, svc.name, a.name));
+                ids.add(a.id);
             }
         }
         room.setMembers(members);
         host.removeAllViews();
         host.addView(room);
+        // Muat halaman tiap akun AI sejak ruang dibuka, supaya prompt pertama
+        // tidak gagal hanya karena halamannya belum termuat.
+        roomBroadcast.preload(ids);
     }
 
     private void closeRoom() {
         if (roomBroadcast != null) roomBroadcast.destroy();
         roomBroadcast = null;
         room = null;
-        host.removeAllViews();
-        host.addView(home.view());
-        home.refresh();
+        showHome();
     }
 
     private void closeSession() {
         if (session != null) session.destroy();
         session = null;
-        host.removeAllViews();
-        host.addView(home.view());
-        home.refresh();
+        showHome();
     }
 
     @Override
     public void onBackPressed() {
-        if (session != null) {
+        if (room != null) {
+            closeRoom();
+        } else if (session != null) {
             if (!session.handleBack()) closeSession();
         } else if (!home.handleBack()) {
             super.onBackPressed();
@@ -110,6 +128,9 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (session != null) session.destroy();
         session = null;
+        if (roomBroadcast != null) roomBroadcast.destroy();
+        roomBroadcast = null;
+        room = null;
         super.onDestroy();
     }
 }
