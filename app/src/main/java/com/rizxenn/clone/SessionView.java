@@ -289,6 +289,11 @@ final class SessionView {
         });
         w.setWebChromeClient(new WebChromeClient() {
             @Override
+            public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb,
+                    FileChooserParams params) {
+                return ((MainActivity) act).showFileChooser(cb, params);
+            }
+            @Override
             public void onProgressChanged(WebView v, int p) {
                 s.progress = p;
                 if (s.acc == current) progress.set(p);

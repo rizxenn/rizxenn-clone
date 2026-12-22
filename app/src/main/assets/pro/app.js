@@ -24,7 +24,8 @@ function reload(){ D = J(rz('data'),D); D.services=D.services||[]; D.accounts=D.
 const acc = id=>D.accounts.find(a=>a.id===id);
 const svc = id=>D.services.find(s=>s.id===id);
 const hex = c=>'#'+((c>>>0)&0xffffff).toString(16).padStart(6,'0');
-const av = (s,big)=>`<div class="av" style="background:${s?hex(s.color):'#555'}">${esc((s?s.name:'?')[0].toUpperCase())}</div>`;
+const av = (s,big)=>{const lg=s&&S.logos&&S.logos[s.id];return lg?`<img class="av" src="${lg}" style="object-fit:cover">`:`<div class="av" style="background:${s?hex(s.color):'#555'}">${esc((s?s.name:'?')[0].toUpperCase())}</div>`};
+function pickLogo(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logos=S.logos||{};S.logos[id]=r.result;save();render();toast('Logo diganti')};r.readAsDataURL(f)};i.click()}
 const CAT = {ai:'AI',social:'Sosial',other:'Lainnya'};
 const day = (off=0)=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dlog = (k)=>S.log[k]||{o:0,s:0,a:{}};
@@ -104,6 +105,7 @@ on('accMenu',id=>{const a=acc(id);menu(a.name,[
   ['out','Keluar (hapus login)',()=>confirmBox('Keluar dari '+a.name+'?','Login akun ini dihapus dari aplikasi. Pada HP yang belum mendukung sesi terpisah, login semua akun ikut terhapus.','Keluar',()=>rz('logout',id)),true],
   ['trash','Hapus akun',()=>confirmBox('Hapus '+a.name+'?','Akun beserta login-nya dihapus dari aplikasi ini.','Hapus',()=>rz('delacc',id)),true]])});
 on('svcMenu',id=>{const s=svc(id);menu(s.name,[
+  ['star','Ganti logo layanan',()=>pickLogo(id)],
   ['edit','Ganti nama layanan',()=>ask('Ganti nama layanan',[{p:'Nama',v:s.name}],([n])=>{if(!n)return false;rz('rensvc',id,n);reload()})],
   ['trash','Hapus layanan',()=>confirmBox('Hapus '+s.name+'?','Semua akun dan login di layanan ini ikut dihapus.','Hapus',()=>rz('delsvc',id)),true]])});
 const PRE=[['ChatGPT','https://chatgpt.com','ai','#10a37f'],['Claude','https://claude.ai','ai','#d97757'],['Gemini','https://gemini.google.com','ai','#4c6ef5'],['Perplexity','https://www.perplexity.ai','ai','#20808d'],['WhatsApp Web','https://web.whatsapp.com','social','#25d366'],['Instagram','https://www.instagram.com','social','#e1306c'],['TikTok','https://www.tiktok.com','social','#111827'],['Facebook','https://m.facebook.com','social','#1877f2'],['X','https://x.com','social','#333f55'],['YouTube','https://m.youtube.com','social','#e62117']];
@@ -184,7 +186,7 @@ on('wipe',()=>confirmBox('Reset statistik?','Semua catatan pemakaian akan dihapu
 function render(){
   const h=new Date().getHours(), greet=h<11?'Selamat pagi':h<15?'Selamat siang':h<19?'Selamat sore':'Selamat malam';
   const T={home:[greet+(S.name?', '+S.name:''),'RIZXENN Clone'],acc:['Akun',D.accounts.length+' akun di '+D.services.length+' layanan'],stat:['Statistik','Pemakaian kamu'],tool:['Alat','Prompt, catatan, dan timer'],set:['Pengaturan','Sesuaikan aplikasi']}[tab];
-  $('#top').innerHTML=`<h1>${esc(T[0])}<small>${esc(T[1])}</small></h1><button class="ib" data-a="room">${ic('chat')}</button>`;
+  $('#top').innerHTML=`<img src="file:///android_res/drawable/logo_rizxenn.png" style="width:52px;height:52px;border-radius:16px;object-fit:cover;margin-right:12px"><h1>${esc(T[0])}<small>${esc(T[1])}</small></h1><button class="ib" data-a="room">${ic('chat')}</button>`;
   $('#view').innerHTML=VIEWS[tab]();
   $('#nav').innerHTML=[['home','home','Beranda'],['acc','users','Akun'],['stat','chart','Statistik'],['tool','tool','Alat'],['set','gear','Atur']].map(n=>`<button class="${tab===n[0]?'on':''}" data-a="tab" data-v="${n[0]}"><span>${ic(n[1])}</span>${n[2]}</button>`).join('');
   if($('#q')) $('#q').oninput=e=>{q=e.target.value;$('#list').innerHTML=accList()};

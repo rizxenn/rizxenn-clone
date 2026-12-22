@@ -2,6 +2,10 @@ package com.rizxenn.clone;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -20,6 +24,40 @@ public class MainActivity extends Activity {
     private RoomBroadcast roomBroadcast;
     private FrameLayout host;
     private TextView roomBtn;
+    private ValueCallback<Uri[]> fileCallback;
+    static final int REQ_FILE = 7001;
+
+    boolean showFileChooser(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams params) {
+        if (fileCallback != null) fileCallback.onReceiveValue(null);
+        fileCallback = cb;
+        Intent i = params.createIntent();
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        try {
+            startActivityForResult(Intent.createChooser(i, "Pilih foto atau file"), REQ_FILE);
+            return true;
+        } catch (Exception e) {
+            fileCallback = null;
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_FILE || fileCallback == null) return;
+        Uri[] result = null;
+        if (res == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                result = new Uri[data.getClipData().getItemCount()];
+                for (int k = 0; k < result.length; k++)
+                    result[k] = data.getClipData().getItemAt(k).getUri();
+            } else if (data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            }
+        }
+        fileCallback.onReceiveValue(result);
+        fileCallback = null;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
