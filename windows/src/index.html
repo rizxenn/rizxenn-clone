@@ -19,8 +19,16 @@
     <div class="roomHead"><b>Ruang Bersama</b>
       <label><input type="radio" name="mode" value="paralel" checked> Paralel</label>
       <label><input type="radio" name="mode" value="bergiliran"> Bergiliran</label>
+      <label><input type="radio" name="mode" value="tim"> Mode Tim</label>
       <button id="btnCloseRoom">Tutup</button></div>
     <div id="roomMembers"></div>
+    <div id="teamPanel" hidden style="background:#16204a;border:1px solid #24336b;border-radius:14px;padding:12px;margin:10px 0;font-size:13px;line-height:1.6">
+      <b>Mode Tim pr.social</b><br>
+      Akun aktif pertama jadi <b>Koordinator/Pembimbing</b>, akun aktif berikutnya <b>Karyawan pr.social</b> (fokus pasti pr.social).
+      Karyawan baru tidak langsung kerja: kenalan &amp; kunci fokus → siapkan akun miliknya sendiri dengan panduan → belajar aturan → tugas latihan → koordinator cek → siap kerja.
+      Aturan Airizsa: tidak berpatokan ke $0,0020, intinya <b>semua tugas selesai</b>, setelah itu browser boleh ditutup.
+      <div id="teamChecklist" style="margin-top:8px"></div>
+    </div>
     <div id="roomChat"></div>
     <div class="roomInput">
       <textarea id="roomPrompt" rows="2" placeholder="Satu prompt dikirim ke semua akun yang aktif..."></textarea>

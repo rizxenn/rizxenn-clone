@@ -156,6 +156,36 @@ $('#btnSend').onclick = async () => {
         try { addMsg('ai', a.name, await sendTo(a, prompt)); }
         catch (e) { addMsg('ai', a.name, 'Gagal: ' + e.message); }
       }));
+    } else if (mode === 'tim') {
+      // Mode Tim: akun aktif pertama koordinator/pembimbing, sisanya karyawan pr.social.
+      // Koordinator membagi tugas, karyawan mengerjakan, koordinator mengecek hasil
+      // dan tugas yang belum selesai. Karyawan baru dibimbing onboarding dulu.
+      const coord = act[0], workers = act.slice(1);
+      if (!workers.length) throw new Error('Mode Tim butuh minimal 2 akun aktif: 1 koordinator + 1 karyawan pr.social.');
+      const teamList = workers.map((w, i) => (i + 1) + '. ' + w.name + ' — Karyawan pr.social').join('\n');
+      const coordPrompt = 'Kamu Koordinator sekaligus Pembimbing Tim pr.social RIZXENN. ' +
+        'Karyawanmu:\n' + teamList + '\n\nPerintah pemilik: ' + prompt + '\n\n' +
+        'Aturan pemilik: karyawan baru fokus pasti pr.social, tidak langsung kerja (kenalan, siapkan akun miliknya sendiri dengan panduan, belajar aturan, tugas latihan, kamu cek, baru siap kerja). ' +
+        'Tidak berpatokan ke $0,0020, intinya semua tugas selesai, setelah itu browser boleh ditutup.\n' +
+        'Balas HANYA pembagian tugas, satu baris per karyawan dengan format persis: NAMA: tugasnya. Tanpa pembuka/penutup.';
+      addMsg('ai', 'Koordinator membagi tugas...', 'Mengirim perintah ke ' + coord.name + ' sebagai koordinator.');
+      const plan = await sendTo(coord, coordPrompt);
+      addMsg('ai', coord.name + ' (Koordinator)', plan);
+      const results = [];
+      for (const w of workers) {
+        const line = plan.split('\n').find(l => l.toLowerCase().includes(w.name.toLowerCase()));
+        const task = line ? line.slice(line.indexOf(':') + 1).trim() : prompt;
+        const workerPrompt = 'Kamu Karyawan pr.social di Tim RIZXENN, dibimbing koordinator. Fokusmu pasti pr.social. ' +
+          'Kalau kamu karyawan baru, laporkan tahap onboarding-mu dulu dan jangan langsung mengerjakan tugas besar. ' +
+          'Aturan pemilik: tidak berpatokan ke $0,0020, intinya semua tugas selesai, setelah itu browser boleh ditutup.\n\nTugas dari koordinator: ' + task +
+          '\n\nLaporkan: selesai apa, buktinya apa, yang belum selesai apa.';
+        try { const r = await sendTo(w, workerPrompt); addMsg('ai', w.name + ' (Karyawan pr.social)', r); results.push(w.name + ':\n' + r); }
+        catch (e) { addMsg('ai', w.name + ' (Karyawan pr.social)', 'Gagal: ' + e.message); results.push(w.name + ': GAGAL ' + e.message); }
+      }
+      const checkPrompt = 'Kamu Koordinator Tim pr.social RIZXENN. Ini laporan karyawanmu:\n\n' + results.join('\n\n') +
+        '\n\nCek pekerjaan mereka. Balas laporan akhir untuk pemilik: 1) yang sudah selesai, 2) yang belum selesai dan siapa yang mengerjakan lanjutannya, ' +
+        '3) karyawan baru tahap onboarding-nya sampai mana, 4) keputusan apa yang butuh pemilik. Singkat dan jelas.';
+      addMsg('ai', coord.name + ' (Koordinator mengecek)', await sendTo(coord, checkPrompt));
     } else { // bergiliran: jawaban sebelumnya diteruskan ke akun berikutnya
       let prev = '';
       for (const a of act) {
@@ -166,6 +196,20 @@ $('#btnSend').onclick = async () => {
     }
   } finally { $('#btnSend').disabled = false; }
 };
+// Mode Tim: tampilkan panel + checklist onboarding karyawan pr.social
+const ONBOARDING = ['Kenalan, nama dicatat, fokus dikunci pr.social','Siapkan akun pr.social miliknya sendiri dengan panduan koordinator',
+  'Lengkapi profil pr.social','Hubungkan akun sosial miliknya sendiri sampai status Bekerja',
+  'Belajar aturan: semua tugas selesai, setelah itu browser boleh ditutup','Tugas latihan kecil, hasil dicek koordinator','Siap kerja'];
+function renderTeam() {
+  const tim = document.querySelector('input[name="mode"]:checked').value === 'tim';
+  $('#teamPanel').hidden = !tim;
+  if (!tim) return;
+  const act = S.accounts.filter(a => a.active);
+  $('#teamChecklist').innerHTML = act.map((a, i) =>
+    '<div><b>' + a.name + '</b> — ' + (i === 0 ? 'Koordinator/Pembimbing' : 'Karyawan pr.social') + '</div>').join('') +
+    '<div style="margin-top:6px;color:#93a4d4">Onboarding karyawan baru: ' + ONBOARDING.map((s, i) => (i + 1) + '. ' + s).join(' → ') + '</div>';
+}
+document.querySelectorAll('input[name="mode"]').forEach(r => r.onchange = renderTeam);
 renderAccounts();
 if (S.current) openAccount(S.current);
 
