@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
@@ -313,6 +314,37 @@ public class RoomView extends FrameLayout {
         members.clear();
         members.addAll(list);
         refreshChips();
+        restoreHistory();
+    }
+
+    private void saveHistory(String kind, String id, String text) {
+        try {
+            SharedPreferences sp = getContext().getSharedPreferences("ruang_bersama", Context.MODE_PRIVATE);
+            org.json.JSONArray arr = new org.json.JSONArray(sp.getString("history", "[]"));
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("kind", kind); o.put("id", id); o.put("text", text);
+            arr.put(o);
+            while (arr.length() > 200) arr.remove(0);
+            sp.edit().putString("history", arr.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    private void restoreHistory() {
+        try {
+            SharedPreferences sp = getContext().getSharedPreferences("ruang_bersama", Context.MODE_PRIVATE);
+            org.json.JSONArray arr = new org.json.JSONArray(sp.getString("history", "[]"));
+            if (arr.length() == 0) return;
+            if (emptyState != null) { feed.removeView(emptyState); emptyState = null; }
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject o = arr.getJSONObject(i);
+                if ("user".equals(o.optString("kind"))) {
+                    addUserBubble(o.optString("text"), members);
+                } else {
+                    finish(o.optString("id"), o.optString("text"), false);
+                }
+            }
+            scrollDown();
+        } catch (Exception ignored) {}
     }
 
     public void showTyping(final String id) {
@@ -347,6 +379,7 @@ public class RoomView extends FrameLayout {
     }
 
     public void showReply(final String id, final String reply) {
+        saveHistory("reply", id, reply);
         post(() -> finish(id, reply, false));
     }
 
@@ -367,6 +400,7 @@ public class RoomView extends FrameLayout {
         input.setText("");
         if (emptyState != null) { feed.removeView(emptyState); emptyState = null; }
         addUserBubble(text, targets);
+        saveHistory("user", "", text);
         List<String> ids = new ArrayList<>();
         for (Member m : targets) ids.add(m.id);
         host.onSend(text, ids, parallel);
