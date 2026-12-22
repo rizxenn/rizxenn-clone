@@ -171,7 +171,7 @@ function theme(){const r=document.body.style;r.setProperty('--acc',ACC[S.accent]
 const opt=(a,icon,title,sub,danger)=>`<button class="mi ${danger?'d':''}" data-a="${a}">${ic(icon)}<span class="grow"><b>${title}</b><div class="m">${sub}</div></span></button>`;
 VIEWS.set = ()=>`<div class="card"><b>Warna aksen</b><div class="row" style="margin-top:10px">${ACC.map((c,i)=>`<button class="sw ${S.accent===i?'on':''}" style="background:linear-gradient(135deg,${c})" data-a="accent" data-v="${i}"></button>`).join('')}</div></div>
 <div class="card">${opt('light','star','Mode '+(S.light?'gelap':'terang'),'Ganti tampilan menu')}${opt('name','edit','Nama panggilan',esc(S.name)||'Belum diisi')}${opt('goal','chart','Target harian',S.goal+' menit')}${opt('pin','gear',S.pin?'Matikan PIN':'Pasang PIN',S.pin?'PIN aktif saat aplikasi dibuka':'Kunci sederhana saat aplikasi dibuka')}</div>
-<div class="card">${opt('backup','share','Cadangkan data','Prompt, catatan, statistik (tanpa login akun)')}${opt('restore','copy','Pulihkan cadangan','Tempel teks cadangan')}${opt('folder','copy','Kelola folder HP','Hanya folder yang kamu izinkan')}${opt('vpn','share','VPN RIZXENN','Nyalakan atau matikan VPN')}${opt('classic','home','Tampilan klasik','Tekan tombol kembali untuk ke sini lagi')}${opt('wipe','trash','Reset statistik','Hapus catatan pemakaian',true)}</div>
+<div class="card">${opt('sync','share','Sinkron + Backup terenkripsi','HP dan Windows sama, pakai password kamu')}${opt('backup','share','Cadangkan data','Prompt, catatan, statistik (tanpa login akun)')}${opt('restore','copy','Pulihkan cadangan','Tempel teks cadangan')}${opt('folder','copy','Kelola folder HP','Hanya folder yang kamu izinkan')}${opt('vpn','share','VPN RIZXENN','Nyalakan atau matikan VPN')}${opt('classic','home','Tampilan klasik','Tekan tombol kembali untuk ke sini lagi')}${opt('wipe','trash','Reset statistik','Hapus catatan pemakaian',true)}</div>
 <div class="empty">RIZXENN Clone 2.0</div>`;
 on('accent',v=>{S.accent=+v;save();theme();render()});
 on('light',()=>{S.light=!S.light;save();theme();render()});
@@ -214,3 +214,66 @@ function lock(){
   on('key',k=>{p=k==='⌫'?p.slice(0,-1):p+k;$('#dots').textContent='•'.repeat(p.length);if(p.length===4){if(p===S.pin)L.classList.remove('on');else{toast('PIN salah');p='';$('#dots').textContent=''}}});
 }
 theme(); reload(); render(); lock();
+
+/* ---------- Sinkron + Backup terenkripsi (HP <-> Windows) ---------- */
+const SYNC_URL='https://rizxenn-code.vercel.app/api/sync';
+const b64=buf=>{const u=new Uint8Array(buf);let x='';for(let i=0;i<u.length;i+=32768)x+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(x)};
+const unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function syncKey(pass,salt){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function codeHashOf(pass){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rizxenn-sync:'+pass));
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function syncApi(action,pass,extra={}){const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({action,codeHash:await codeHashOf(pass),...extra})});
+  const d=await r.json().catch(()=>null); if(!r.ok||!d||!d.ok) throw new Error((d&&d.message)||'Server sinkron tidak menjawab'); return d}
+function parseCookies(str){return String(str||'').split(';').map(x=>x.trim()).filter(x=>x.includes('=')).map(x=>{const i=x.indexOf('=');return{name:x.slice(0,i),value:x.slice(i+1)}})}
+on('sync',()=>menu('Sinkron + Backup terenkripsi',[
+  ['share','Backup ke server',()=>ask('Password sinkron (sama di Windows)',[{p:'Password minimal 6 karakter'}],([pass])=>{syncPush(pass);return false},'Backup')],
+  ['copy','Tarik dari server',()=>ask('Password sinkron (sama di Windows)',[{p:'Password sinkron'}],([pass])=>{syncPull(pass);return false},'Tarik')]]));
+async function syncPush(pass){
+  if(!pass||pass.length<6)return toast('Password minimal 6 karakter');
+  toast('Membackup...');
+  try{
+    reload();
+    const cookies={};
+    for(const a of D.accounts) cookies[a.id]=parseCookies(rz('cookies',a.id));
+    const accounts=D.accounts.map(a=>{const sv=svc(a.serviceId)||{};return{id:a.id,name:a.name,service:sv.name||'',url:sv.url||'',active:true}});
+    const payload={accounts,android:D,pro:{...S,pin:''},history:J(rz('history'),[]),cookies,device:'android'};
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await syncKey(pass,salt);
+    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+    await syncApi('push',pass,{blob:{v:1,salt:b64(salt),iv:b64(iv),data:b64(data)},updatedAt:Date.now()});
+    close();toast('Backup tersimpan. Di Windows pakai password sama lalu Tarik.');
+  }catch(e){toast('Gagal: '+e.message)}
+}
+async function syncPull(pass){
+  if(!pass||pass.length<6)return toast('Password minimal 6 karakter');
+  toast('Menarik data...');
+  try{
+    const d=await syncApi('pull',pass);
+    if(!d.found)return toast('Belum ada backup untuk password ini');
+    const key=await syncKey(pass,unb64(d.blob.salt));
+    let p; try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(d.blob.iv)},key,unb64(d.blob.data));
+      p=JSON.parse(new TextDecoder().decode(plain));}catch(e){return toast('Password salah, backup tidak bisa dibuka')}
+    if(p.android&&Array.isArray(p.android.accounts)){
+      rz('restoredata',JSON.stringify(p.android),p.pro?JSON.stringify({...S,...p.pro,pin:S.pin}):'');
+    }else if(Array.isArray(p.accounts)){
+      // Backup dari Windows: buat layanan+akun yang belum ada
+      reload();
+      for(const a of p.accounts){
+        let sv=D.services.find(x=>x.url===a.url);
+        if(!sv){rz('addsvc',a.service||'Layanan',a.url,'ai',-16733465);reload();sv=D.services.find(x=>x.url===a.url);}
+        if(sv&&!D.accounts.some(x=>x.name===a.name&&x.serviceId===sv.id)){rz('addacc',sv.id);reload();
+          const na=D.accounts[D.accounts.length-1]; if(na&&na.name!==a.name)rz('renacc',na.id,a.name);}
+      }
+    }
+    reload();
+    let restored=0;
+    for(const a of D.accounts){
+      const list=(p.cookies&&p.cookies[a.id])||[];
+      if(list.length) restored+=parseInt(rz('setcookies',a.id,JSON.stringify(list.map(c=>c.name+'='+c.value)))||'0')||0;
+    }
+    close();render();
+    toast('Data dipulihkan: '+D.accounts.length+' akun, '+restored+' cookie login. Tutup-buka aplikasi bila akun belum tampil.');
+  }catch(e){toast('Gagal: '+e.message)}
+}
