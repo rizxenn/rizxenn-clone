@@ -1,0 +1,33 @@
+*{box-sizing:border-box;font-family:Segoe UI,system-ui,sans-serif}
+body{margin:0;display:flex;height:100vh;background:#0b1020;color:#eef2ff}
+#side{width:280px;flex:0 0 280px;background:#101830;border-right:1px solid #22305c;padding:16px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;gap:12px;align-items:center}.brand img{width:48px;height:48px;border-radius:50%}
+.brand b{font-size:20px;display:block}.brand span{color:#f5a623;font-size:12px}
+button{background:#1a2650;color:#eef2ff;border:1px solid #2c3f7d;border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{background:#24336b}.primary{background:linear-gradient(135deg,#f5a623,#f97316);color:#141414;border:0;font-weight:700}
+.sec{display:flex;justify-content:space-between;align-items:center;color:#93a4d4;font-size:12px;letter-spacing:1px}
+#accounts{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.acc{display:flex;gap:10px;align-items:center;background:#16204a;border:1px solid #24336b;border-radius:14px;padding:10px;cursor:pointer}
+.acc.on{border-color:#f5a623}.acc .av{width:38px;height:38px;border-radius:50%;background:#f5a623;color:#141414;display:grid;place-items:center;font-weight:800}
+.acc b{display:block;font-size:14px}.acc span{font-size:11px;color:#93a4d4}
+.acc .del{margin-left:auto;padding:4px 8px}.hint{font-size:11px;color:#93a4d4;line-height:1.5;margin-top:auto}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#toolbar{display:flex;gap:8px;align-items:center;padding:10px;background:#101830;border-bottom:1px solid #22305c}
+#curName{font-weight:700}#curUrl{color:#93a4d4;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#views{flex:1;position:relative}#views webview{position:absolute;inset:0;width:100%;height:100%}
+#room{position:absolute;inset:0;background:#0b1020;display:flex;flex-direction:column;z-index:5}
+.roomHead{display:flex;gap:16px;align-items:center;padding:14px;background:#101830}
+#roomMembers{padding:8px 14px;color:#93a4d4;font-size:13px}
+#roomChat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:78%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#f5a623,#f97316);color:#141414}
+.msg.ai{align-self:flex-start;background:#16204a;border:1px solid #24336b}
+.msg small{display:block;color:#f5a623;font-weight:700;margin-bottom:6px}
+.msg button{margin-top:8px;padding:4px 10px;font-size:12px}
+.roomInput{display:flex;gap:10px;padding:14px;background:#101830}
+textarea,input,select{flex:1;background:#0b1020;color:#eef2ff;border:1px solid #2c3f7d;border-radius:10px;padding:10px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9}
+#modal[hidden],#room[hidden]{display:none}
+.card{background:#101830;border:1px solid #2c3f7d;border-radius:18px;padding:20px;width:360px;display:flex;flex-direction:column;gap:12px}
+.card label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#93a4d4}
+.row{display:flex;gap:10px;justify-content:flex-end}

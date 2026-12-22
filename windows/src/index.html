@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<title>RIZXENN Clone</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside id="side">
+  <div class="brand"><img src="../assets/logo.png" alt=""><div><b>Rizxenn</b><span>Clone Windows</span></div></div>
+  <button id="btnRoom" class="primary">Ruang Bersama</button>
+  <div class="sec">AKUN <button id="btnAdd" title="Tambah akun">+</button></div>
+  <div id="accounts"></div>
+  <div class="hint">Tiap akun sesi loginnya terpisah. Klik akun untuk membuka, centang untuk ikut Ruang Bersama.</div>
+</aside>
+<main id="main">
+  <div id="toolbar">
+    <button id="btnBack">‹</button><button id="btnFwd">›</button><button id="btnReload">⟳</button>
+    <span id="curName">Pilih akun</span><span id="curUrl"></span>
+  </div>
+  <div id="views"></div>
+  <section id="room" hidden>
+    <div class="roomHead"><b>Ruang Bersama</b>
+      <label><input type="radio" name="mode" value="paralel" checked> Paralel</label>
+      <label><input type="radio" name="mode" value="bergiliran"> Bergiliran</label>
+      <button id="btnCloseRoom">Tutup</button></div>
+    <div id="roomMembers"></div>
+    <div id="roomChat"></div>
+    <div class="roomInput">
+      <textarea id="roomPrompt" rows="2" placeholder="Satu prompt dikirim ke semua akun yang aktif..."></textarea>
+      <button id="btnSend" class="primary">Kirim</button>
+    </div>
+  </section>
+</main>
+<div id="modal" hidden><div class="card">
+  <b>Tambah akun</b>
+  <label>Nama akun<input id="fName" placeholder="Akun 6"></label>
+  <label>Layanan<select id="fService">
+    <option value="https://muse.ai">Muse AI</option>
+    <option value="https://chatgpt.com">ChatGPT</option>
+    <option value="https://claude.ai">Claude</option>
+    <option value="https://gemini.google.com">Gemini</option>
+    <option value="">Lainnya (isi URL)</option></select></label>
+  <label>URL<input id="fUrl" placeholder="https://..."></label>
+  <div class="row"><button id="fCancel">Batal</button><button id="fSave" class="primary">Tambah</button></div>
+</div></div>
+<script src="app.js"></script>
+</body></html>
