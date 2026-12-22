@@ -86,6 +86,7 @@ public class ProActivity extends MainActivity implements Runnable {
             return "ok";
         }
         if (command.startsWith("dir")) return FolderAccess.handle(this, command, json);
+        if (command.startsWith("mail")) return FakeMail.handle(this, command, json);
         try {
             JSONArray args = new JSONArray(json);
             String first = args.optString(0);
@@ -162,7 +163,7 @@ public class ProActivity extends MainActivity implements Runnable {
         }
     }
 
-    private void js(String code) {
+    void js(String code) {
         web.evaluateJavascript(code, null);
     }
 

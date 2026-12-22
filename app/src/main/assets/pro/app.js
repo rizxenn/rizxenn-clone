@@ -148,11 +148,12 @@ function histList(){
   H=h; return h.length?h.map((x,i)=>`<div class="card"><div class="row"><b class="grow ell">${x.kind==='user'?'Kamu':esc(acc(x.id)?(svc(acc(x.id).serviceId)||{}).name:'AI')}</b><button class="ib" data-a="copyH" data-v="${i}">${ic('copy')}</button></div><div class="pre m">${esc(String(x.text).slice(0,600))}${String(x.text).length>600?'…':''}</div></div>`).join(''):'<div class="empty">Riwayat Ruang AI masih kosong.</div>';
 }
 VIEWS.tool = ()=>{
-  let h=`<div class="chips">${[['prompt','Prompt'],['note','Catatan'],['timer','Timer fokus'],['hist','Riwayat']].map(t=>`<button class="chip ${tool===t[0]?'on':''}" data-a="tool" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  let h=`<div class="chips">${[['prompt','Prompt'],['note','Catatan'],['timer','Timer fokus'],['hist','Riwayat'],['mail','Email']].map(t=>`<button class="chip ${tool===t[0]?'on':''}" data-a="tool" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>`;
   if(tool==='prompt') h+=S.prompts.map((p,i)=>`<div class="card"><div class="row"><div class="grow"><b>${esc(p.t)}</b><div class="m">${esc(p.c)}</div></div><button class="ib" data-a="pMenu" data-v="${i}">${ic('more')}</button></div><div class="pre m" style="margin:8px 0 10px">${esc(p.b.slice(0,160))}</div><div class="row"><button class="btn grow" data-a="pCopy" data-v="${i}">${ic('copy')}Salin</button><button class="btn p grow" data-a="pSend" data-v="${i}">${ic('send')}Ke Ruang AI</button></div></div>`).join('')+`<button class="btn p w" data-a="pEdit" data-v="-1">${ic('plus')}Prompt baru</button>`;
   if(tool==='note') h+=(S.notes.length?S.notes.map((n,i)=>`<div class="card" data-a="nEdit" data-v="${i}"><b>${esc(n.t)}</b><div class="pre m">${esc(n.b.slice(0,200))}</div></div>`).join(''):'<div class="empty">Belum ada catatan.</div>')+`<button class="btn p w" data-a="nEdit" data-v="-1">${ic('plus')}Catatan baru</button>`;
   if(tool==='timer') h+=`<div class="card"><div class="timer" id="clock">${mmss(timer.left)}</div><div class="chips" style="justify-content:center">${[5,15,25,50].map(m=>`<button class="chip ${timer.len===m?'on':''}" data-a="tLen" data-v="${m}">${m} mnt</button>`).join('')}</div><button class="btn p w" data-a="tGo">${timer.end?'Jeda':'Mulai'}</button><button class="btn w" data-a="tLen" data-v="${timer.len}" style="margin-top:8px">Ulang</button></div>`;
   if(tool==='hist') h+=`<input id="hq" class="f" placeholder="Cari di riwayat…" value="${esc(hq)}" style="margin-bottom:10px"><div id="hl">${histList()}</div>`;
+  if(tool==='mail') h+=mailView();
   return h;
 };
 on('tool',v=>{tool=v;render()});
@@ -164,6 +165,24 @@ on('pSend',i=>rz('room',S.prompts[i].b));
 on('pEdit',i=>{i=+i;const p=S.prompts[i]||{t:'',c:'Umum',b:''};ask(i<0?'Prompt baru':'Edit prompt',[{p:'Judul',v:p.t},{p:'Kategori',v:p.c},{p:'Isi prompt',v:p.b,area:1}],([t,c,b])=>{if(!t||!b){toast('Judul dan isi wajib');return false}const n={t,c:c||'Umum',b};i<0?S.prompts.unshift(n):S.prompts[i]=n;save()})});
 on('pMenu',i=>menu(S.prompts[i].t,[['edit','Edit',()=>acts.pEdit(i)],['trash','Hapus',()=>confirmBox('Hapus prompt?',S.prompts[i].t,'Hapus',()=>{S.prompts.splice(i,1);save()}),true]]));
 on('nEdit',i=>{i=+i;const n=S.notes[i]||{t:'',b:''};ask(i<0?'Catatan baru':'Edit catatan',[{p:'Judul',v:n.t},{p:'Isi (kosongkan keduanya untuk menghapus)',v:n.b,area:1}],([t,b])=>{if(!t&&!b){if(i>=0)S.notes.splice(i,1)}else{const x={t:t||'Tanpa judul',b};i<0?S.notes.unshift(x):S.notes[i]=x}save()})});
+
+/* ---------- Email sementara ---------- */
+let MB=[];
+function mailView(){
+  return `<div class="card"><div class="m">Alamat (aktif 24 jam)</div><b>${esc(S.mail||'Belum ada')}</b></div><button class="btn p w" data-a="mailNew">Buat email</button>`+(S.mail?`<button class="btn w" data-a="mailCopy">Salin</button><button class="btn w" data-a="mailInbox">Cek kotak masuk</button>`:'')+`<button class="btn w" data-a="mailKey">Isi kunci API</button>`+MB.map((m,i)=>`<div class="card" data-a="mailRead" data-v="${i}"><b>${esc(m.subject||'(tanpa judul)')}</b><div class="m">${esc(m.from&&m.from.address||'')}${m.code?' · Kode: '+esc(m.code):''}</div></div>`).join('');
+}
+on('mailKey',()=>ask('Kunci API',[{p:'fep_...'}],([k])=>{if(!k)return false;rz('mailkey',k);toast('Kunci disimpan')}));
+on('mailNew',()=>{toast('Membuat…');rz('mailnew')});
+on('mailCopy',()=>{rz('copy',S.mail);toast('Disalin')});
+on('mailInbox',()=>{toast('Memuat…');rz('mailinbox',S.mail)});
+on('mailRead',i=>rz('mailread',S.mail,MB[i].id));
+window.rzMail=(cmd,ok,body)=>{
+  if(!ok) return toast('Gagal: '+body.slice(0,120));
+  const d=J(body,{});
+  if(cmd==='mailnew'){S.mail=d.address;MB=[];save();render()}
+  if(cmd==='mailinbox'){MB=d.content||[];render();if(!MB.length)toast('Belum ada pesan')}
+  if(cmd==='mailread') sheet(`<h3>${esc(d.subject||'(tanpa judul)')}</h3><p class="m f" style="white-space:pre-wrap;max-height:60vh;overflow:auto">${esc(d.text||'Pesan ini tidak punya versi teks.')}</p>`);
+};
 
 /* ---------- Pengaturan ---------- */
 const ACC=[['#f5a524','#ff7a45'],['#4dd4ac','#38bdf8'],['#c084fc','#f472b6'],['#7aa2ff','#8b7bff'],['#a3e635','#22c55e']];
