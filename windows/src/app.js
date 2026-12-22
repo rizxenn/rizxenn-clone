@@ -168,3 +168,47 @@ $('#btnSend').onclick = async () => {
 };
 renderAccounts();
 if (S.current) openAccount(S.current);
+
+// ---- Sinkron + Backup terenkripsi (HP <-> Windows) ----
+$('#btnSync').onclick = () => { $('#syncModal').hidden = false; };
+$('#syncClose').onclick = () => { $('#syncModal').hidden = true; };
+const syncStatus = m => { $('#syncStatus').textContent = m; };
+$('#syncPush').onclick = async () => {
+  const pass = $('#syncPass').value;
+  if (pass.length < 6) return syncStatus('Password minimal 6 karakter.');
+  syncStatus('Membackup...');
+  try {
+    const cookies = {};
+    for (const a of S.accounts) {
+      try { cookies[a.id] = await window.rzNative.getCookies('persist:' + a.id, a.url); } catch { cookies[a.id] = []; }
+    }
+    const payload = { accounts: S.accounts, history: S.history, cookies, device: 'windows' };
+    const blob = await encryptPayload(pass, payload);
+    await syncApi('push', pass, { blob, updatedAt: Date.now() });
+    syncStatus('Backup tersimpan. Di HP pakai password yang sama lalu Tarik.');
+  } catch (e) { syncStatus('Gagal: ' + e.message); }
+};
+$('#syncPull').onclick = async () => {
+  const pass = $('#syncPass').value;
+  if (pass.length < 6) return syncStatus('Password minimal 6 karakter.');
+  syncStatus('Menarik data...');
+  try {
+    const d = await syncApi('pull', pass);
+    if (!d.found) return syncStatus('Belum ada backup untuk password ini. Backup dulu dari perangkat lain.');
+    const p = await decryptPayload(pass, d.blob).catch(() => { throw new Error('Password salah, backup tidak bisa dibuka.'); });
+    if (Array.isArray(p.accounts) && p.accounts.length) {
+      for (const a of S.accounts) { const w = views.get(a.id); if (w) { w.remove(); views.delete(a.id); } }
+      S.accounts = p.accounts;
+      S.current = S.accounts[0].id;
+    }
+    if (Array.isArray(p.history)) S.history = p.history;
+    save();
+    let restored = 0;
+    for (const a of S.accounts) {
+      const list = (p.cookies && p.cookies[a.id]) || [];
+      if (list.length) { try { restored += await window.rzNative.setCookies('persist:' + a.id, a.url, list); } catch {} }
+    }
+    renderAccounts(); openAccount(S.current);
+    syncStatus('Data dipulihkan: ' + S.accounts.length + ' akun, ' + restored + ' cookie login. Kalau situs tetap minta login, cookie-nya sudah kedaluwarsa.');
+  } catch (e) { syncStatus('Gagal: ' + e.message); }
+};

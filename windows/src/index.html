@@ -4,6 +4,7 @@
 <aside id="side">
   <div class="brand"><img src="../assets/logo.png" alt=""><div><b>Rizxenn</b><span>Clone Windows</span></div></div>
   <button id="btnRoom" class="primary">Ruang Bersama</button>
+  <button id="btnSync">Sinkron + Backup</button>
   <div class="sec">AKUN <button id="btnAdd" title="Tambah akun">+</button></div>
   <div id="accounts"></div>
   <div class="hint">Tiap akun sesi loginnya terpisah. Klik akun untuk membuka, centang untuk ikut Ruang Bersama.</div>
@@ -39,5 +40,13 @@
   <label>URL<input id="fUrl" placeholder="https://..."></label>
   <div class="row"><button id="fCancel">Batal</button><button id="fSave" class="primary">Tambah</button></div>
 </div></div>
+<div id="syncModal" hidden><div class="card">
+  <b>Sinkron + Backup terenkripsi</b>
+  <p style="color:#93a4d4;font-size:13px;line-height:1.5;margin:0">Pakai password yang sama di HP dan Windows. Daftar akun, riwayat, dan cookie login dibackup terenkripsi; server hanya menyimpan data terkunci. Lupa password = backup tidak bisa dibuka.</p>
+  <label>Password sinkron<input id="syncPass" type="password" placeholder="Password kamu"></label>
+  <div id="syncStatus" style="font-size:13px;color:#f5a623"></div>
+  <div class="row"><button id="syncClose">Tutup</button><button id="syncPull">Tarik dari server</button><button id="syncPush" class="primary">Backup ke server</button></div>
+</div></div>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body></html>

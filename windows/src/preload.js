@@ -1,2 +1,5 @@
-// Tidak ada API Node yang dibuka ke renderer. Semua state disimpan renderer (localStorage),
-// sesi tiap akun dipisah lewat partition webview persist:<id akun>.
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('rzNative', {
+  getCookies: (partition, url) => ipcRenderer.invoke('rz:getCookies', partition, url),
+  setCookies: (partition, url, cookies) => ipcRenderer.invoke('rz:setCookies', partition, url, cookies)
+});
