@@ -24,6 +24,15 @@ public class ProActivity extends MainActivity implements Runnable {
     private String pendingRoom;
 
     @Override
+    @Override
+    protected void onActivityResult(int request, int result, android.content.Intent data) {
+        if (request == FolderAccess.REQUEST) {
+            FolderAccess.onResult(this, result, data);
+            return;
+        }
+        super.onActivityResult(request, result, data);
+    }
+
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
@@ -61,6 +70,7 @@ public class ProActivity extends MainActivity implements Runnable {
     }
 
     String handle(String command, String json) {
+        if (command.startsWith("dir")) return FolderAccess.handle(this, command, json);
         try {
             JSONArray args = new JSONArray(json);
             String first = args.optString(0);

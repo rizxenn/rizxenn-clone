@@ -171,7 +171,7 @@ function theme(){const r=document.body.style;r.setProperty('--acc',ACC[S.accent]
 const opt=(a,icon,title,sub,danger)=>`<button class="mi ${danger?'d':''}" data-a="${a}">${ic(icon)}<span class="grow"><b>${title}</b><div class="m">${sub}</div></span></button>`;
 VIEWS.set = ()=>`<div class="card"><b>Warna aksen</b><div class="row" style="margin-top:10px">${ACC.map((c,i)=>`<button class="sw ${S.accent===i?'on':''}" style="background:linear-gradient(135deg,${c})" data-a="accent" data-v="${i}"></button>`).join('')}</div></div>
 <div class="card">${opt('light','star','Mode '+(S.light?'gelap':'terang'),'Ganti tampilan menu')}${opt('name','edit','Nama panggilan',esc(S.name)||'Belum diisi')}${opt('goal','chart','Target harian',S.goal+' menit')}${opt('pin','gear',S.pin?'Matikan PIN':'Pasang PIN',S.pin?'PIN aktif saat aplikasi dibuka':'Kunci sederhana saat aplikasi dibuka')}</div>
-<div class="card">${opt('backup','share','Cadangkan data','Prompt, catatan, statistik (tanpa login akun)')}${opt('restore','copy','Pulihkan cadangan','Tempel teks cadangan')}${opt('classic','home','Tampilan klasik','Tekan tombol kembali untuk ke sini lagi')}${opt('wipe','trash','Reset statistik','Hapus catatan pemakaian',true)}</div>
+<div class="card">${opt('backup','share','Cadangkan data','Prompt, catatan, statistik (tanpa login akun)')}${opt('restore','copy','Pulihkan cadangan','Tempel teks cadangan')}${opt('folder','copy','Kelola folder HP','Hanya folder yang kamu izinkan')}${opt('classic','home','Tampilan klasik','Tekan tombol kembali untuk ke sini lagi')}${opt('wipe','trash','Reset statistik','Hapus catatan pemakaian',true)}</div>
 <div class="empty">RIZXENN Clone 2.0</div>`;
 on('accent',v=>{S.accent=+v;save();theme();render()});
 on('light',()=>{S.light=!S.light;save();theme();render()});
@@ -182,6 +182,19 @@ on('backup',()=>rz('share',JSON.stringify({rz:2,...S,pin:''})));
 on('restore',()=>ask('Pulihkan cadangan',[{p:'Tempel teks cadangan di sini',area:1}],([t])=>{const o=J(t,null);if(!o||o.rz!==2||!Array.isArray(o.prompts)||!Array.isArray(o.notes)){toast('Teks cadangan tidak valid');return false}const pin=S.pin;S=Object.assign({},DEF,o,{pin});delete S.rz;save();theme();toast('Data dipulihkan')},'Pulihkan'));
 on('classic',()=>rz('classic'));
 on('wipe',()=>confirmBox('Reset statistik?','Semua catatan pemakaian akan dihapus.','Reset',()=>{S.log={};S.hours={};S.recent=[];save()}));
+
+/* ---------- Folder HP ---------- */
+let FL=[];
+function folderSheet(){
+  const r=rz('dirlist'); FL=r===null?[]:J(r,[]);
+  sheet(`<h3>Folder HP</h3><button class="btn p w" data-a="dirPick">Pilih folder</button><button class="btn w" data-a="folder">Muat ulang</button><button class="btn w" data-a="dirNew">Folder baru</button>`+FL.map((f,i)=>`<button class="mi" data-a="dirItem" data-v="${i}">${ic(f.dir?'copy':'edit')}${esc(f.name)}</button>`).join(''));
+}
+on('folder',folderSheet);
+on('dirPick',()=>{close();rz('dirpick')});
+on('dirNew',()=>ask('Folder baru',[{p:'Nama folder'}],([n])=>{if(!n)return false;rz('dirnew',n)}));
+on('dirItem',i=>{const f=FL[i];menu(f.name,[
+  ['edit','Ganti nama',()=>ask('Ganti nama',[{p:'Nama',v:f.name}],([n])=>{if(!n)return false;rz('dirren',f.id,n)})],
+  ['trash','Hapus',()=>confirmBox('Hapus '+f.name+'?','Terhapus permanen dari HP, termasuk isinya jika folder.','Hapus',()=>rz('dirdel',f.id)),true]])});
 
 /* ---------- kerangka ---------- */
 function render(){
