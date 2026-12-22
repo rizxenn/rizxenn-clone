@@ -56,7 +56,7 @@ final class RoomBroadcast {
         }
     }
 
-    void broadcast(String prompt, List<String> ids, boolean parallel, RoomView room) {
+    void broadcast(String prompt, List<String> ids, int mode, RoomView room) {
         List<Store.Account> targets = new ArrayList<>();
         for (String id : ids) {
             Store.Account acc = account(id);
@@ -64,11 +64,76 @@ final class RoomBroadcast {
             else targets.add(acc);
         }
         if (targets.isEmpty()) return;
-        if (parallel) {
+        if (mode == 0) {
             for (Store.Account acc : targets) send(acc, prompt, room, null);
+        } else if (mode == 2) {
+            sendTeam(targets, prompt, room);
         } else {
             sendChain(targets, 0, prompt, null, room);
         }
+    }
+
+    // Mode Tim pr.social: akun pertama koordinator/pembimbing, sisanya
+    // karyawan pr.social. Koordinator membagi tugas, karyawan mengerjakan
+    // berurutan, lalu koordinator mengecek hasil dan yang belum selesai.
+    // Karyawan baru dibimbing onboarding dulu, tidak langsung kerja.
+    private void sendTeam(List<Store.Account> targets, String prompt, RoomView room) {
+        if (targets.size() < 2) {
+            room.showFailed(targets.get(0).id,
+                    "Mode Tim butuh minimal 2 AI aktif: 1 koordinator + 1 karyawan pr.social");
+            return;
+        }
+        Store.Account coord = targets.get(0);
+        List<Store.Account> workers = targets.subList(1, targets.size());
+        StringBuilder team = new StringBuilder();
+        for (int i = 0; i < workers.size(); i++)
+            team.append(i + 1).append(". ").append(workers.get(i).name)
+                .append(" — Karyawan pr.social\n");
+        String coordPrompt = "Kamu Koordinator sekaligus Pembimbing Tim pr.social RIZXENN. Karyawanmu:\n"
+                + team + "\nPerintah pemilik: " + prompt + "\n\n"
+                + "Aturan pemilik: karyawan baru fokus pasti pr.social, tidak langsung kerja "
+                + "(kenalan, siapkan akun miliknya sendiri dengan panduan, lengkapi profil, "
+                + "hubungkan akun sosialnya sampai Bekerja, belajar aturan, tugas latihan, kamu cek, baru siap kerja). "
+                + "Tidak berpatokan ke $0,0020, intinya semua tugas selesai, setelah itu browser boleh ditutup.\n"
+                + "Balas HANYA pembagian tugas, satu baris per karyawan dengan format persis: NAMA: tugasnya. Tanpa pembuka/penutup.";
+        send(coord, coordPrompt, room, (plan, reason) -> {
+            if (plan == null) return;
+            sendWorkers(workers, 0, plan, prompt, room, new ArrayList<>(), coord);
+        });
+    }
+
+    private void sendWorkers(List<Store.Account> workers, int index, String plan,
+                             String prompt, RoomView room, List<String> results,
+                             Store.Account coord) {
+        if (destroyed) return;
+        if (index >= workers.size()) {
+            String check = "Kamu Koordinator Tim pr.social RIZXENN. Ini laporan karyawanmu:\n\n"
+                    + String.join("\n\n", results)
+                    + "\n\nCek pekerjaan mereka. Balas laporan akhir untuk pemilik: "
+                    + "1) yang sudah selesai, 2) yang belum selesai dan siapa yang mengerjakan lanjutannya, "
+                    + "3) karyawan baru tahap onboarding-nya sampai mana, "
+                    + "4) keputusan apa yang butuh pemilik. Singkat dan jelas.";
+            send(coord, check, room, null);
+            return;
+        }
+        Store.Account w = workers.get(index);
+        String task = prompt;
+        for (String line : plan.split("\n")) {
+            if (line.toLowerCase().contains(w.name.toLowerCase()) && line.contains(":")) {
+                task = line.substring(line.indexOf(':') + 1).trim();
+                break;
+            }
+        }
+        String workerPrompt = "Kamu Karyawan pr.social di Tim RIZXENN, dibimbing koordinator. "
+                + "Fokusmu pasti pr.social. Kalau kamu karyawan baru, laporkan tahap onboarding-mu dulu "
+                + "dan jangan langsung mengerjakan tugas besar. Aturan pemilik: tidak berpatokan ke $0,0020, "
+                + "intinya semua tugas selesai, setelah itu browser boleh ditutup.\n\n"
+                + "Tugas dari koordinator: " + task
+                + "\n\nLaporkan: selesai apa, buktinya apa, yang belum selesai apa.";
+        send(w, workerPrompt, room, (reply, reason) -> {
+            results.add(w.name + ":\n" + (reply != null ? reply : "GAGAL " + reason));
+            sendWorkers(workers, index + 1, plan, prompt, room, results, coord);
+        });
     }
 
     // Bergiliran: jawaban anggota sebelumnya ditempel di bawah prompt,

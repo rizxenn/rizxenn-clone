@@ -63,7 +63,7 @@ public class RoomView extends FrameLayout {
     }
 
     public interface Host {
-        void onSend(String prompt, List<String> memberIds, boolean parallel);
+        void onSend(String prompt, List<String> memberIds, int mode); // 0 paralel, 1 bergiliran, 2 tim pr.social
         void onBack();
     }
 
@@ -84,9 +84,9 @@ public class RoomView extends FrameLayout {
     private LinearLayout chipRow, feed;
     private ScrollView scroll;
     private EditText input;
-    private TextView subtitle, hint, send, modeParallel, modeTurn;
+    private TextView subtitle, hint, send, modeParallel, modeTurn, modeTeam;
     private View emptyState;
-    private boolean parallel = true;
+    private int mode = 0;
     private Turn lastTurn;
 
     private class Turn {
@@ -249,10 +249,12 @@ public class RoomView extends FrameLayout {
         LinearLayout seg = new LinearLayout(c);
         seg.setBackground(box(SURFACE, 14, STROKE));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
-        modeParallel = segment(c, "⚡ Paralel", true);
-        modeTurn = segment(c, "☰ Bergiliran", false);
+        modeParallel = segment(c, "⚡ Paralel", 0);
+        modeTurn = segment(c, "☰ Bergiliran", 1);
+        modeTeam = segment(c, "👥 Tim", 2);
         seg.addView(modeParallel, new LinearLayout.LayoutParams(0, dp(40), 1f));
         seg.addView(modeTurn, new LinearLayout.LayoutParams(0, dp(40), 1f));
+        seg.addView(modeTeam, new LinearLayout.LayoutParams(0, dp(40), 1f));
         p.addView(seg);
         paintModes();
 
@@ -294,18 +296,20 @@ public class RoomView extends FrameLayout {
         return p;
     }
 
-    private TextView segment(Context c, String label, final boolean isParallel) {
+    private TextView segment(Context c, String label, final int segMode) {
         TextView t = text(c, label, 13, MUTED, true);
         t.setGravity(Gravity.CENTER);
-        t.setOnClickListener(v -> { parallel = isParallel; paintModes(); refreshHint(); });
+        t.setOnClickListener(v -> { mode = segMode; paintModes(); refreshHint(); });
         return t;
     }
 
     private void paintModes() {
-        modeParallel.setBackground(parallel ? box(0xFF3A2D0A, 10, AMBER2) : null);
-        modeParallel.setTextColor(parallel ? AMBER1 : MUTED);
-        modeTurn.setBackground(!parallel ? box(0xFF3A2D0A, 10, AMBER2) : null);
-        modeTurn.setTextColor(!parallel ? AMBER1 : MUTED);
+        modeParallel.setBackground(mode == 0 ? box(0xFF3A2D0A, 10, AMBER2) : null);
+        modeParallel.setTextColor(mode == 0 ? AMBER1 : MUTED);
+        modeTurn.setBackground(mode == 1 ? box(0xFF3A2D0A, 10, AMBER2) : null);
+        modeTurn.setTextColor(mode == 1 ? AMBER1 : MUTED);
+        modeTeam.setBackground(mode == 2 ? box(0xFF3A2D0A, 10, AMBER2) : null);
+        modeTeam.setTextColor(mode == 2 ? AMBER1 : MUTED);
     }
 
     // ---------- API untuk Activity / RoomBroadcast ----------
@@ -397,13 +401,17 @@ public class RoomView extends FrameLayout {
             Toast.makeText(getContext(), "Aktifkan minimal satu AI", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (mode == 2 && targets.size() < 2) {
+            Toast.makeText(getContext(), "Mode Tim butuh minimal 2 AI aktif: 1 koordinator + 1 karyawan pr.social", Toast.LENGTH_LONG).show();
+            return;
+        }
         input.setText("");
         if (emptyState != null) { feed.removeView(emptyState); emptyState = null; }
         addUserBubble(text, targets);
         saveHistory("user", "", text);
         List<String> ids = new ArrayList<>();
         for (Member m : targets) ids.add(m.id);
-        host.onSend(text, ids, parallel);
+        host.onSend(text, ids, mode);
     }
 
     private List<Member> resolveTargets(String text) {
@@ -425,9 +433,9 @@ public class RoomView extends FrameLayout {
         if (hint == null) return;
         String text = input.getText().toString();
         List<Member> t = resolveTargets(text);
-        String mode = parallel ? "bersamaan" : "bergiliran";
+        String modeText = mode == 0 ? "bersamaan" : mode == 1 ? "bergiliran" : "Mode Tim pr.social (koordinator membagi, karyawan mengerjakan, koordinator mengecek)";
         if (t.isEmpty()) hint.setText("Belum ada AI aktif. Ketuk nama anggota di atas.");
-        else hint.setText("Dikirim ke " + t.size() + " AI, menjawab " + mode + ".");
+        else hint.setText("Dikirim ke " + t.size() + " AI, " + modeText + ".");
         boolean ok = !text.trim().isEmpty();
         send.setAlpha(ok ? 1f : 0.5f);
     }

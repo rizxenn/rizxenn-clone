@@ -102,8 +102,8 @@ public class MainActivity extends Activity {
         roomBroadcast = new RoomBroadcast(this, store, host);
         final RoomView[] ref = new RoomView[1];
         room = new RoomView(this, new RoomView.Host() {
-            @Override public void onSend(String prompt, List<String> ids, boolean parallel) {
-                roomBroadcast.broadcast(prompt, ids, parallel, ref[0]);
+            @Override public void onSend(String prompt, List<String> ids, int mode) {
+                roomBroadcast.broadcast(prompt, ids, mode, ref[0]);
             }
             @Override public void onBack() { closeRoom(); }
         });
