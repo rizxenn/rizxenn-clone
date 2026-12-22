@@ -1,0 +1,44 @@
+name: Build Windows
+on:
+  push:
+    branches: [main, master]
+    paths: ['windows/**', '.github/workflows/build-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Siapkan logo dan ikon dari logo RIZXENN yang sudah ada di repo
+        shell: bash
+        run: |
+          mkdir -p windows/assets
+          cp app/src/main/res/drawable-nodpi/logo_rizxenn.png windows/assets/logo.png
+          python -m pip install --quiet pillow
+          python - << 'PY'
+          from PIL import Image
+          im = Image.open('windows/assets/logo.png').convert('RGBA').resize((512, 512))
+          im.save('windows/assets/icon.png')
+          im.save('windows/assets/icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
+          PY
+      - name: Build portable EXE
+        working-directory: windows
+        run: |
+          npm install
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RizxennClone-Windows
+          path: windows/dist/RizxennClone-Windows.exe
+      - name: Publish direct download (Release "latest")
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "RIZXENN Clone" --notes "APK untuk HP, EXE portable untuk Windows."
+          gh release upload latest windows/dist/RizxennClone-Windows.exe --clobber
