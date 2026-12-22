@@ -24,7 +24,6 @@ public class ProActivity extends MainActivity implements Runnable {
     private String pendingRoom;
 
     @Override
-    @Override
     protected void onActivityResult(int request, int result, android.content.Intent data) {
         if (request == 7002) {
             if (result == RESULT_OK) startService(new android.content.Intent(this, RizxennVpnService.class));
@@ -75,7 +74,7 @@ public class ProActivity extends MainActivity implements Runnable {
 
     String handle(String command, String json) {
         if (command.equals("vpn")) {
-            String act = new org.json.JSONArray(json).optString(0);
+            String act = ""; try { act = new org.json.JSONArray(json).optString(0); } catch (Exception ignored) {}
             if ("on".equals(act)) {
                 android.content.Intent prep = android.net.VpnService.prepare(this);
                 if (prep != null) startActivityForResult(prep, 7002);
@@ -98,6 +97,25 @@ public class ProActivity extends MainActivity implements Runnable {
                 case "load": return pref("rz_pro", "s", "{}");
                 case "data": return pref("rizxenn_clone", "data", "{}");
                 case "history": return pref("ruang_bersama", "history", "[]");
+                case "cookies": {
+                    Store.Account a = find(store, first);
+                    Store.Service sv = a != null ? store.service(a.serviceId) : null;
+                    return (a != null && sv != null) ? Profiles.cookies(a.profile, sv.url) : "";
+                }
+                case "setcookies": {
+                    Store.Account a = find(store, first);
+                    Store.Service sv = a != null ? store.service(a.serviceId) : null;
+                    if (a == null || sv == null) return "0";
+                    JSONArray pairs = new JSONArray(second);
+                    String[] arr = new String[pairs.length()];
+                    for (int i = 0; i < pairs.length(); i++) arr[i] = pairs.optString(i);
+                    return String.valueOf(Profiles.setCookies(a.profile, sv.url, arr));
+                }
+                case "restoredata": {
+                    getSharedPreferences("rizxenn_clone", MODE_PRIVATE).edit().putString("data", first).apply();
+                    if (second.length() > 2) getSharedPreferences("rz_pro", MODE_PRIVATE).edit().putString("s", second).apply();
+                    break;
+                }
                 case "save":
                     SharedPreferences.Editor e = getSharedPreferences("rz_pro", MODE_PRIVATE).edit();
                     e.putString("s", first).apply();

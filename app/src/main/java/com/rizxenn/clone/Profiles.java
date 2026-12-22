@@ -95,6 +95,38 @@ final class Profiles {
         }
     }
 
+    // Cookie sesi akun ini untuk backup terenkripsi (sinkron HP <-> Windows).
+    static String cookies(String name, String url) {
+        try {
+            CookieManager cm;
+            if (supported()) {
+                Profile prof = ProfileStore.getInstance().getProfile(name);
+                cm = prof != null ? prof.getCookieManager() : CookieManager.getInstance();
+            } else cm = CookieManager.getInstance();
+            String c = cm.getCookie(url);
+            return c == null ? "" : c;
+        } catch (Throwable t) { return ""; }
+    }
+
+    static int setCookies(String name, String url, String[] pairs) {
+        int ok = 0;
+        try {
+            CookieManager cm;
+            if (supported()) {
+                Profile prof = ProfileStore.getInstance().getOrCreateProfile(name);
+                cm = prof.getCookieManager();
+            } else cm = CookieManager.getInstance();
+            cm.setAcceptCookie(true);
+            for (String pair : pairs) {
+                if (pair == null || !pair.contains("=")) continue;
+                cm.setCookie(url, pair + "; Path=/; Secure");
+                ok++;
+            }
+            cm.flush();
+        } catch (Throwable ignored) {}
+        return ok;
+    }
+
     // Dipakai saat akun dihapus. WebView akun itu harus sudah di-destroy lebih dulu.
     static void wipe(String name) {
         clear(name);
