@@ -5,6 +5,7 @@
   <div class="brand"><img src="../assets/logo.png" alt=""><div><b>Rizxenn</b><span>Clone Windows</span></div></div>
   <button id="btnRoom" class="primary">Ruang Bersama</button>
   <button id="btnSync">Sinkron + Backup</button>
+  <button id="btnMail">Email Sementara</button>
   <div class="sec">AKUN <button id="btnAdd" title="Tambah akun">+</button></div>
   <div id="accounts"></div>
   <div class="hint">Tiap akun sesi loginnya terpisah. Klik akun untuk membuka, centang untuk ikut Ruang Bersama.</div>
@@ -54,6 +55,21 @@
   <label>Password sinkron<input id="syncPass" type="password" placeholder="Password kamu"></label>
   <div id="syncStatus" style="font-size:13px;color:#f5a623"></div>
   <div class="row"><button id="syncClose">Tutup</button><button id="syncPull">Tarik dari server</button><button id="syncPush" class="primary">Backup ke server</button></div>
+</div></div>
+<div id="mailModal" hidden><div class="card mailCard">
+  <b>Email sementara</b>
+  <p style="color:#93a4d4;font-size:13px;line-height:1.5;margin:0">Alamat aktif 24 jam, sama seperti di HP (Alat &gt; Email).</p>
+  <div class="mailAddr"><span>Alamat</span><b id="mailAddress">Belum ada</b></div>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+    <button id="mailNew" class="primary">Buat email</button>
+    <button id="mailCopy">Salin</button>
+    <button id="mailInbox">Cek kotak masuk</button>
+    <button id="mailKey">Isi kunci API</button>
+  </div>
+  <div id="mailStatus" style="font-size:13px;color:#f5a623"></div>
+  <div id="mailList"></div>
+  <div id="mailRead" class="mailRead" hidden></div>
+  <div class="row"><button id="mailClose">Tutup</button></div>
 </div></div>
 <script src="sync.js"></script>
 <script src="app.js"></script>

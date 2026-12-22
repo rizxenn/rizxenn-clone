@@ -26,8 +26,14 @@ button:hover{background:#24336b}.primary{background:linear-gradient(135deg,#f5a6
 .msg button{margin-top:8px;padding:4px 10px;font-size:12px}
 .roomInput{display:flex;gap:10px;padding:14px;background:#101830}
 textarea,input,select{flex:1;background:#0b1020;color:#eef2ff;border:1px solid #2c3f7d;border-radius:10px;padding:10px}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9}
-#modal[hidden],#room[hidden]{display:none}
+#modal,#syncModal,#mailModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9}
+#modal[hidden],#syncModal[hidden],#mailModal[hidden],#room[hidden]{display:none}
+.mailCard{width:min(560px,92vw);max-height:90vh;overflow:auto}
+.mailAddr{background:#16204a;border:1px solid #24336b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.mailAddr span{color:#93a4d4;font-size:12px}.mailAddr b{word-break:break-all}
+.mailItem{background:#16204a;border:1px solid #24336b;border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
+.mailItem span{display:block;color:#93a4d4;font-size:12px;margin-top:4px}
+.mailRead{background:#0b1020;border:1px solid #24336b;border-radius:14px;padding:12px;white-space:pre-wrap;line-height:1.5;max-height:40vh;overflow:auto}
 .card{background:#101830;border:1px solid #2c3f7d;border-radius:18px;padding:20px;width:360px;display:flex;flex-direction:column;gap:12px}
 .card label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#93a4d4}
 .row{display:flex;gap:10px;justify-content:flex-end}

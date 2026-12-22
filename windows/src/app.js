@@ -256,3 +256,62 @@ $('#syncPull').onclick = async () => {
     syncStatus('Data dipulihkan: ' + S.accounts.length + ' akun, ' + restored + ' cookie login. Kalau situs tetap minta login, cookie-nya sudah kedaluwarsa.');
   } catch (e) { syncStatus('Gagal: ' + e.message); }
 };
+
+// ---- Email sementara (sama seperti Alat > Email di Android) ----
+let mailMessages = [];
+const mailStatus = m => { $('#mailStatus').textContent = m; };
+function renderMail() {
+  $('#mailAddress').textContent = S.mail || 'Belum ada';
+  const box = $('#mailList'); box.innerHTML = '';
+  mailMessages.forEach((m, i) => {
+    const d = document.createElement('div'); d.className = 'mailItem';
+    const b = document.createElement('b'); b.textContent = m.subject || '(tanpa judul)';
+    const s = document.createElement('span');
+    s.textContent = ((m.from && m.from.address) || '') + (m.code ? ' · Kode: ' + m.code : '');
+    d.appendChild(b); d.appendChild(s);
+    d.onclick = () => readMail(i);
+    box.appendChild(d);
+  });
+}
+async function mailCall(cmd, ...args) {
+  const r = await window.rzNative.mail(cmd, args, S.mailKey || '');
+  if (!r || !r.ok) throw new Error(((r && r.body) || 'Tidak ada jawaban').slice(0, 160));
+  try { return JSON.parse(r.body); } catch { return {}; }
+}
+async function readMail(i) {
+  try {
+    mailStatus('Memuat pesan…');
+    const d = await mailCall('mailread', S.mail, mailMessages[i].id);
+    const box = $('#mailRead'); box.hidden = false;
+    box.textContent = (d.subject || '(tanpa judul)') + '\n\n' + (d.text || 'Pesan ini tidak punya versi teks.');
+    mailStatus('');
+  } catch (e) { mailStatus('Gagal: ' + e.message); }
+}
+$('#btnMail').onclick = () => { $('#mailModal').hidden = false; renderMail(); };
+$('#mailClose').onclick = () => { $('#mailModal').hidden = true; };
+$('#mailNew').onclick = async () => {
+  try {
+    mailStatus('Membuat…');
+    const d = await mailCall('mailnew');
+    S.mail = d.address; mailMessages = []; save();
+    $('#mailRead').hidden = true; renderMail(); mailStatus('Email baru dibuat.');
+  } catch (e) { mailStatus('Gagal: ' + e.message); }
+};
+$('#mailCopy').onclick = async () => {
+  if (!S.mail) return mailStatus('Buat email dulu.');
+  await navigator.clipboard.writeText(S.mail); mailStatus('Alamat disalin.');
+};
+$('#mailInbox').onclick = async () => {
+  if (!S.mail) return mailStatus('Buat email dulu.');
+  try {
+    mailStatus('Memuat…');
+    const d = await mailCall('mailinbox', S.mail);
+    mailMessages = d.content || []; renderMail();
+    mailStatus(mailMessages.length ? mailMessages.length + ' pesan.' : 'Belum ada pesan.');
+  } catch (e) { mailStatus('Gagal: ' + e.message); }
+};
+$('#mailKey').onclick = () => {
+  const k = prompt('Kunci API fake-email.pro (kosongkan untuk pakai kunci tertanam):', S.mailKey || '');
+  if (k === null) return;
+  S.mailKey = k.trim(); save(); mailStatus(S.mailKey ? 'Kunci disimpan.' : 'Memakai kunci tertanam.');
+};
