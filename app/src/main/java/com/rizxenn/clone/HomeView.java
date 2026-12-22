@@ -129,10 +129,9 @@ final class HomeView {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(Ui.dp(20), Ui.dp(18), Ui.dp(20), Ui.dp(4));
 
-        FrameLayout logo = new FrameLayout(act);
-        logo.setBackground(Ui.gradient(0xFF8B5CFF, 0xFF22D3EE, 18));
-        TextView r = Ui.text(act, "R", 28, Ui.BG, true);
-        logo.addView(r, new FrameLayout.LayoutParams(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
+        android.widget.ImageView logo = new android.widget.ImageView(act);
+        logo.setImageResource(R.drawable.logo_rizxenn);
+        logo.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
         header.addView(logo, Ui.sq(54));
 
         LinearLayout titles = new LinearLayout(act);
