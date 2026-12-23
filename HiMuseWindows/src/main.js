@@ -235,3 +235,21 @@ ipcMain.handle('set-split-mode', (_e, on) => {
 ipcMain.handle('vpn-connect', (_e, v) => vpnConnect(v || {}));
 ipcMain.handle('vpn-disconnect', () => vpnDisconnect(false));
 ipcMain.handle('vpn-status', () => vpnState);
+ipcMain.handle('vpn-location', async () => {
+  const urls = ['https://ipapi.co/json/', 'https://ipwho.is/', 'https://api.ipify.org?format=json'];
+  let lastErr = '';
+  for (const url of urls) {
+    try {
+      const res = await Promise.race([
+        session.defaultSession.fetch(url, { cache: 'no-store' }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout 10 detik')), 10000))
+      ]);
+      if (!res.ok) { lastErr = 'HTTP ' + res.status + ' dari ' + url; continue; }
+      const d = await res.json();
+      return { ok: true, ip: d.ip || '', city: d.city || '', region: d.region || d.region_name || '',
+        country: d.country_name || d.country || '', org: d.org || (d.connection && d.connection.isp) || '',
+        connected: vpnState.connected };
+    } catch (e) { lastErr = String(e && e.message || e); }
+  }
+  return { ok: false, error: lastErr, connected: vpnState.connected };
+});

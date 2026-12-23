@@ -13,5 +13,6 @@ contextBridge.exposeInMainWorld('himuse', {
   vpnConnect: (v) => ipcRenderer.invoke('vpn-connect', v),
   vpnDisconnect: () => ipcRenderer.invoke('vpn-disconnect'),
   vpnStatus: () => ipcRenderer.invoke('vpn-status'),
+  vpnLocation: () => ipcRenderer.invoke('vpn-location'),
   onSessionStatus: (cb) => ipcRenderer.on('session-status', (_e, data) => cb(data))
 });
