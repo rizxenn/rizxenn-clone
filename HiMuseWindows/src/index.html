@@ -1,143 +1,222 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:">
 <title>HiMuse — Kantor Virtual AI-mu</title>
 <style>
+:root{--accent:#2fe6c8}
 *{box-sizing:border-box;margin:0;font-family:'Segoe UI',system-ui,sans-serif}
-body{min-height:100vh;color:#fff;background:radial-gradient(900px 600px at 15% 0%,#5b3a8e 0%,transparent 60%),radial-gradient(900px 700px at 100% 30%,#0e6b6e 0%,transparent 55%),linear-gradient(160deg,#241447,#123a4a 70%,#0d2f3a);padding:22px 28px 120px}
-.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);border-radius:26px}
+body{min-height:100vh;color:#fff;background:radial-gradient(520px 420px at 12% 0%,rgba(123,80,200,.75) 0%,transparent 62%),radial-gradient(560px 520px at 105% 32%,rgba(14,140,140,.7) 0%,transparent 58%),linear-gradient(165deg,#2a1854 0%,#173a5e 55%,#0c3542 100%);background-attachment:fixed;padding:18px 20px 118px;max-width:520px;margin:0 auto}
+body.split{max-width:none}
+.glass{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .top{display:flex;justify-content:space-between;align-items:center}
-.circle{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;cursor:pointer;position:relative;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
-.badge{position:absolute;top:-4px;right:-4px;background:#ff5a7a;color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
-.logo{width:74px;height:74px;border-radius:22px;margin:0 auto;display:grid;place-items:center;font-size:38px;font-weight:800;font-style:italic;background:radial-gradient(circle at 50% 40%,#3b2a7a,#12082e);box-shadow:0 0 34px rgba(80,200,255,.55),inset 0 0 22px rgba(120,80,255,.8);color:#6fe3ff}
-h1{text-align:center;font-family:Georgia,serif;font-weight:500;font-size:64px;letter-spacing:1px;margin-top:10px}
-.rule{width:110px;height:5px;border-radius:4px;background:#2fe6c8;margin:14px auto}
-.sub{text-align:center;letter-spacing:6px;color:#cfe9ea;font-size:14px}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 22px}
-.q{padding:26px 10px 18px;text-align:center;cursor:pointer;transition:.2s}
-.q:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
-.q .ic{font-size:34px;margin-bottom:12px}
-.slot{display:flex;gap:30px;align-items:center;padding:28px 34px}
-.donut{position:relative;width:170px;height:170px;flex:none}
+.circle{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
+.circle svg,.q svg,.nav svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-3px;right:-3px;background:#ff5a7a;color:#fff;font-size:11px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.logo{width:66px;height:66px;border-radius:20px;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#3b2a7a,#12082e);box-shadow:0 0 30px rgba(80,200,255,.55),inset 0 0 20px rgba(120,80,255,.8)}
+.logo svg{width:38px;height:38px;stroke:#6fe3ff;fill:none;stroke-width:2.4;stroke-linecap:round}
+h1{text-align:center;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:54px;letter-spacing:1px;margin-top:8px}
+.rule{width:96px;height:5px;border-radius:4px;background:var(--accent);margin:12px auto}
+.sub{text-align:center;letter-spacing:5px;color:#cfe9ea;font-size:12px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 18px}
+.q{padding:20px 4px 14px;text-align:center;cursor:pointer;transition:.2s;font-size:13px;border-radius:24px}
+.q:hover{transform:translateY(-3px);background:rgba(255,255,255,.15)}
+.q svg{width:28px;height:28px;display:block;margin:0 auto 9px}
+.slot{display:flex;gap:20px;align-items:center;padding:22px}
+.donut{position:relative;width:128px;height:128px;flex:none}
 .donut svg{transform:rotate(-90deg)}
 .donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.donut .pct{font-size:40px;font-weight:700}.donut .lbl{color:#cfe9ea}
-.slot h2{font-size:34px;margin-bottom:6px}.slot p{color:#d7ecec}
-.legend{display:flex;gap:22px;margin-top:16px;flex-wrap:wrap}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:7px}
-.tabs{display:flex;gap:44px;align-items:center;margin:34px 6px 6px;font-size:20px}
-.tab{cursor:pointer;color:#c9d8dd;padding-bottom:10px}.tab.on{color:#fff;font-weight:700;border-bottom:4px solid #2fe6c8}
-.search{margin-left:auto;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px}
-.search input{background:none;border:0;outline:0;color:#fff;font-size:16px;width:170px}
-.head{display:flex;justify-content:space-between;align-items:center;margin:22px 6px 16px}
-.head h2{font-family:Georgia,serif;font-weight:500;font-size:36px}
-.pill{border:1px solid rgba(120,230,255,.6);color:#aee9ff;border-radius:999px;padding:7px 18px}
-.card{display:flex;align-items:center;gap:22px;padding:20px 26px;margin-bottom:16px}
-.ava{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:700;border:3px solid #2fe6c8;background:linear-gradient(140deg,#6a4bb5,#0e7c86);flex:none;overflow:hidden}
+.donut .pct{font-size:30px;font-weight:700}.donut .lbl{color:#cfe9ea;font-size:13px}
+.slot h2{font-size:26px;margin-bottom:5px}.slot p{color:#d7ecec;font-size:14px}
+.legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;font-size:13px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px}
+.tabs{display:flex;gap:22px;align-items:center;margin:28px 2px 4px;font-size:16px}
+.tab{cursor:pointer;color:#c9d8dd;padding-bottom:9px;white-space:nowrap}.tab.on{color:#fff;font-weight:700;border-bottom:4px solid var(--accent)}
+.searchBtn{margin-left:auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);flex:none}
+.searchBtn svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
+#searchRow{display:none;margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 14px}
+.head h2{font-family:Georgia,serif;font-weight:500;font-size:30px}
+.pill{border:1px solid rgba(120,230,255,.6);color:#aee9ff;border-radius:999px;padding:6px 16px;font-size:13px}
+.card{display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:13px;cursor:pointer;position:relative}
+.ava{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:27px;font-weight:700;border:3px solid var(--accent);background:linear-gradient(140deg,#6a4bb5,#0e7c86);flex:none;overflow:hidden}
 .ava img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:27px}.card p{color:#cfe0e2;margin-top:5px}
-.card .acts{margin-left:auto;display:flex;gap:10px;align-items:center}
-button{border:0;cursor:pointer;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:600;background:linear-gradient(90deg,#2fe6c8,#3aa7ff);color:#06222b}
+.card h3{font-size:21px}.card p{color:#cfe0e2;margin-top:4px;font-size:13px;word-break:break-all}
+.dots{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);cursor:pointer;flex:none}
+.dots svg{width:20px;height:20px;fill:#fff}
+.menu{position:absolute;right:16px;top:70px;z-index:8;background:rgba(20,14,50,.96);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px;min-width:150px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.menu div{padding:10px 14px;border-radius:10px;cursor:pointer}.menu div:hover{background:rgba(255,255,255,.12)}
+.menu .del{color:#ffb3c2}
+button{border:0;cursor:pointer;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:600;background:linear-gradient(90deg,var(--accent),#3aa7ff);color:#06222b}
 button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
 button.danger{background:rgba(255,90,122,.18);color:#ffb3c2;border:1px solid rgba(255,90,122,.5)}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;width:min(860px,94vw);display:grid;grid-template-columns:repeat(5,1fr);padding:14px 10px;border-radius:34px;background:rgba(24,16,58,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);z-index:5}
-.nav div{text-align:center;cursor:pointer;color:#c9d8dd;font-size:15px}.nav .ic{font-size:25px;display:block;margin-bottom:4px}
-.nav div.on{color:#fff;font-weight:700}.nav div.on:after{content:'';display:block;width:8px;height:8px;border-radius:50%;background:#2fe6c8;margin:5px auto 0}
+button:disabled{opacity:.5;cursor:default}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(470px,94vw);display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:12px 8px;border-radius:32px;background:rgba(24,16,58,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);z-index:20}
+.nav>div{text-align:center;cursor:pointer;color:#c9d8dd;font-size:12px;position:relative;padding-top:2px}
+.nav svg{display:block;margin:0 auto 4px}
+.nav>div.on{color:#fff;font-weight:700}
+.nav>div.on:after{content:'';display:block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin:4px auto 0}
+.nav .monitorBtn{width:62px;height:62px;border-radius:50%;margin:-34px auto 2px;display:grid;place-items:center;background:linear-gradient(150deg,#37e0d0,#4a7dff);border:4px solid rgba(255,255,255,.85);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.nav .monitorBtn svg{margin:0;width:27px;height:27px}
 .view{display:none}.view.on{display:block}
-.panel{padding:28px;margin-top:22px}.panel h2{font-family:Georgia,serif;font-weight:500;font-size:32px;margin-bottom:14px}
-textarea,input[type=text],select{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:16px;padding:14px 16px;font-size:16px;outline:0;margin:8px 0 14px}
-textarea{min-height:110px;resize:vertical}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 16px}
-.checks label{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;cursor:pointer}
-.msg{background:rgba(255,255,255,.09);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.panel{padding:22px;margin-top:18px}.panel h2{font-family:Georgia,serif;font-weight:500;font-size:27px;margin-bottom:12px}
+.panel p{color:#d7ecec;font-size:14px;line-height:1.5}
+textarea,input[type=text],select{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:16px;padding:13px 15px;font-size:15px;outline:0;margin:8px 0 13px}
+select option{color:#111}
+textarea{min-height:100px;resize:vertical}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 15px}
+.checks label{background:rgba(255,255,255,.08);border-radius:14px;padding:11px;cursor:pointer;font-size:14px}
+.msg{background:rgba(255,255,255,.09);border-radius:16px;padding:13px 16px;margin-bottom:10px}
 .msg small{color:#aee9ff}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-.stat{padding:24px;text-align:center}.stat b{font-size:40px;display:block}
-.note{color:#ffe1a8;background:rgba(255,180,60,.12);border:1px solid rgba(255,180,60,.4);border-radius:16px;padding:14px 18px;margin:12px 0}
-pre{background:rgba(0,0,0,.35);border-radius:16px;padding:16px;overflow:auto;max-height:280px;font-size:13px}
-.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#0d2f3a;border:1px solid #2fe6c8;padding:13px 26px;border-radius:999px;z-index:9;display:none}
-.empty{text-align:center;color:#cfe0e2;padding:36px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.stat{padding:20px;text-align:center;font-size:13px}.stat b{font-size:32px;display:block;margin-bottom:4px}
+.note{color:#ffe1a8;background:rgba(255,180,60,.12);border:1px solid rgba(255,180,60,.4);border-radius:16px;padding:13px 16px;margin:12px 0;font-size:14px;line-height:1.5}
+.err{color:#ffb3c2;background:rgba(255,90,122,.12);border:1px solid rgba(255,90,122,.45);border-radius:16px;padding:13px 16px;margin:12px 0;font-size:14px;word-break:break-word}
+.ok{color:#a8f5d8;background:rgba(47,230,168,.12);border:1px solid rgba(47,230,168,.45);border-radius:16px;padding:13px 16px;margin:12px 0;font-size:14px}
+pre{background:rgba(0,0,0,.35);border-radius:16px;padding:14px;overflow:auto;max-height:260px;font-size:12px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#0d2f3a;border:1px solid var(--accent);padding:12px 24px;border-radius:999px;z-index:50;display:none;max-width:92vw;text-align:center}
+.empty{text-align:center;color:#cfe0e2;padding:30px}
+.photoRow{display:flex;gap:16px;align-items:center;margin:6px 0 14px}
+.photoPrev{width:72px;height:72px;border-radius:50%;border:3px solid var(--accent);display:grid;place-items:center;font-size:28px;font-weight:700;background:linear-gradient(140deg,#6a4bb5,#0e7c86);overflow:hidden;flex:none}
+.photoPrev img{width:100%;height:100%;object-fit:cover}
+/* Kantor visual */
+.office{padding:18px;margin-top:18px;background:linear-gradient(180deg,rgba(90,60,160,.35),rgba(10,60,70,.35));border:1px solid rgba(255,255,255,.17);border-radius:26px;backdrop-filter:blur(12px)}
+.office h2{font-family:Georgia,serif;font-weight:500;font-size:27px;margin-bottom:4px}
+.office .hint{color:#cfe0e2;font-size:13px;margin-bottom:14px}
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:13px}
+.desk{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 8px 11px;text-align:center;cursor:pointer;transition:transform .18s,background .18s;position:relative}
+.desk:hover{transform:translateY(-3px);background:rgba(255,255,255,.15)}
+.desk .table{height:10px;border-radius:5px;background:linear-gradient(90deg,#8a6a4a,#c49a6c,#8a6a4a);margin:9px 8px 8px}
+.desk .ava{width:52px;height:52px;font-size:21px;margin:0 auto;border-width:2px}
+.desk.kerja .ava{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.desk .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk .st{font-size:12px;margin-top:3px}
+.st-kerja{color:#2fe6a8}.st-santai{color:#ffd166}.st-offline{color:#9fb4ba}
+.desk.emptyDesk{border-style:dashed;display:grid;place-items:center;min-height:128px;color:#cfe0e2;font-size:13px}
+.desk.emptyDesk .plus{font-size:30px;font-weight:300;line-height:1}
+/* Layar terbagi */
+#splitWrap{display:none;margin-top:18px}
+body.split #splitWrap{display:block}
+.splitGrid{display:grid;gap:12px}
+.splitGrid.n2{grid-template-columns:1fr 1fr}
+.splitGrid.n3{grid-template-columns:1fr 1fr 1fr}
+.splitGrid.n4{grid-template-columns:1fr 1fr}
+.splitPanel{background:rgba(10,8,35,.85);border:1px solid rgba(255,255,255,.2);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.splitPanel.max{grid-column:1/-1}
+.splitBar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(255,255,255,.08)}
+.splitBar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.splitBar button{padding:6px 13px;font-size:12px}
+.splitPanel webview{width:100%;height:560px;background:#fff}
+.splitPanel.max webview{height:640px}
 </style></head><body>
 <div class="toast" id="toast"></div>
-<div class="top"><div class="circle" id="btnMenu">☰</div><div class="logo">M</div>
-<div class="circle" id="btnBell">🔔<span class="badge" id="bellBadge">1</span></div></div>
+<div class="top">
+ <div class="circle" id="btnMenu" title="Pengaturan"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 17c3-7 6-10 9-10s6 3 9 10"/><path d="M6 20c2-4 4-6 6-6s4 2 6 6"/></svg></div>
+ <div class="circle" id="btnBell" title="Notifikasi"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge">1</span></div>
+</div>
 <h1 id="appName">HiMuse</h1><div class="rule"></div><div class="sub">KANTOR VIRTUAL AI-MU</div>
 
 <section class="view on" id="view-akun">
  <div class="quick">
-  <div class="glass q" data-go="kantor"><div class="ic">📣</div>Broadcast</div>
-  <div class="glass q" data-talk="muse"><div class="ic">💬</div>Muse Talk</div>
-  <div class="glass q" data-talk="agent"><div class="ic">👥</div>Agent Talk</div>
-  <div class="glass q" data-go="fitur"><div class="ic">✨</div>Fitur</div>
+  <div class="glass q" data-go="broadcast"><svg viewBox="0 0 24 24"><path d="M3 11v3l4 1 2 6h2l-2-6 9 4V5L7 10H3z"/><path d="M18 5a5 5 0 0 1 0 12"/></svg>Broadcast</div>
+  <div class="glass q" data-talk="muse"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>Muse Talk</div>
+  <div class="glass q" data-talk="agent"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 15.2c2.3.2 4 1.7 4.5 4.8"/></svg>Agent Talk</div>
+  <div class="glass q" data-go="fitur"><svg viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Fitur</div>
  </div>
  <div class="glass slot">
-  <div class="donut"><svg width="170" height="170"><circle cx="85" cy="85" r="72" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="17"/><circle id="donutArc" cx="85" cy="85" r="72" fill="none" stroke="#2fe6a8" stroke-width="17" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452"/></svg>
+  <div class="donut"><svg width="128" height="128"><circle cx="64" cy="64" r="54" fill="none" stroke="#35d07f" stroke-width="14"/><circle id="donutArc" cx="64" cy="64" r="54" fill="none" stroke="#2fe6c8" stroke-width="14" stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339"/></svg>
   <div class="mid"><div class="pct" id="slotPct">0%</div><div class="lbl">terpakai</div></div></div>
   <div><h2>Total Slot</h2><p id="slotText">0 dari 50 slot</p>
-  <div class="legend"><span><span class="dot" style="background:#2fe6a8"></span><span id="lgUsed">Terpakai 0</span></span>
+  <div class="legend"><span><span class="dot" style="background:#2fe6c8"></span><span id="lgUsed">Terpakai 0</span></span>
   <span><span class="dot" style="background:#ff9f43"></span>Terkunci 0</span>
   <span><span class="dot" style="background:#35d07f"></span><span id="lgFree">Tersedia 50</span></span></div></div>
  </div>
  <div class="tabs">
   <div class="tab on" data-cat="muse">Akun Muse</div><div class="tab" data-cat="social">Media Sosial</div><div class="tab" data-cat="agent">Agent AI</div>
-  <div class="glass search">🔍<input id="search" placeholder="Cari akun…"></div>
+  <div class="searchBtn" id="btnSearch" title="Cari"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></div>
  </div>
+ <div id="searchRow"><input type="text" id="search" placeholder="Cari akun…"></div>
  <div class="head"><h2 id="listTitle">Akun Muse</h2><span class="pill" id="cardCount">0 kartu</span></div>
  <div id="accountList"></div>
  <button id="btnAdd">＋ Tambah Akun</button>
  <div class="glass panel" id="accountForm" style="display:none">
   <h2 id="formTitle">Tambah Akun</h2>
+  <div class="photoRow">
+   <div class="photoPrev" id="photoPrev">?</div>
+   <div>
+    <button class="ghost" id="btnPhotoFile" type="button">Pilih Foto JPG/PNG</button>
+    <button class="ghost" id="btnPhotoClear" type="button">Tanpa Foto</button>
+    <input type="file" id="fPhotoFile" accept="image/jpeg,image/png,.jpg,.jpeg,.png" style="display:none">
+    <p style="margin-top:8px">Foto hanya tampil di HiMuse, menggantinya tidak perlu login ulang.</p>
+   </div>
+  </div>
   <input type="text" id="fName" placeholder="Nama akun (mis. Yuuki)">
   <input type="text" id="fUrl" placeholder="URL layanan (mis. https://muse.ai)">
   <select id="fCat"><option value="muse">Akun Muse</option><option value="social">Media Sosial</option><option value="agent">Agent AI</option></select>
-  <input type="text" id="fPhoto" placeholder="URL foto (opsional)">
+  <input type="text" id="fPhoto" placeholder="URL foto (opsional, bila tidak pakai file)">
   <button id="btnSave">Simpan</button> <button class="ghost" id="btnCancel">Batal</button>
  </div>
 </section>
 
 <section class="view" id="view-kantor">
- <div class="glass panel"><h2>📣 Broadcast</h2>
-  <p>Pilih akun tujuan. Prompt disalin ke clipboard dan jendela tiap akun dibuka dengan sesi terpisah — tempel prompt di tiap jendela.</p>
+ <div class="office"><h2>Kantor</h2><div class="hint">Klik meja untuk membuka sesi akun. Klik meja kosong untuk menambah akun.</div>
+ <div class="desks" id="desks"></div></div>
+</section>
+
+<section class="view" id="view-broadcast">
+ <div class="glass panel"><h2>Broadcast</h2>
+  <p>Pilih akun tujuan. Pesan disalin ke clipboard dan jendela tiap akun dibuka dengan sesi terpisah — tempel pesan di tiap jendela.</p>
   <div class="checks" id="bcChecks"></div>
-  <textarea id="bcPrompt" placeholder="Tulis prompt untuk semua akun terpilih…"></textarea>
+  <textarea id="bcPrompt" placeholder="Tulis pesan untuk semua akun terpilih…"></textarea>
   <button id="btnBroadcast">Kirim Broadcast</button></div>
- <div class="glass panel"><h2 id="talkTitle">💬 Muse Talk</h2>
+ <div class="glass panel"><h2 id="talkTitle">Muse Talk</h2>
   <div id="talkMsgs"></div>
   <textarea id="talkInput" placeholder="Tulis pesan ruang bersama…"></textarea>
   <button id="btnTalkSend">Kirim ke Ruang</button>
   <button class="ghost" id="btnTalkBroadcast">Kirim + Broadcast ke Akun Terpilih</button></div>
 </section>
 
-<section class="view" id="view-monitor"><div class="glass panel"><h2>📈 Monitor</h2><div class="stats" id="stats"></div></div></section>
-<section class="view" id="view-sesi"><div class="glass panel"><h2>🗂️ Sesi Aktif</h2><div id="sessionList"></div></div></section>
+<section class="view" id="view-monitor"><div class="glass panel"><h2>Monitor</h2><div class="stats" id="stats"></div></div></section>
+
+<section class="view" id="view-sesi">
+ <div class="glass panel"><h2>Sesi</h2>
+  <p>Pilih 2 sampai 4 akun untuk layar terbagi, atau fokus/tutup sesi yang terbuka.</p>
+  <div class="checks" id="splitChecks"></div>
+  <button id="btnSplit">Buka Layar Terbagi</button>
+  <button class="ghost" id="btnSplitClose" style="display:none">Tutup Layar Terbagi</button>
+  <div id="sessionList" style="margin-top:16px"></div>
+ </div>
+ <div id="splitWrap"><div class="splitGrid" id="splitGrid"></div></div>
+</section>
 
 <section class="view" id="view-fitur">
- <div class="glass panel"><h2>🛡️ VPN VLESS</h2>
-  <p>Impor link <b>vless://</b> milikmu, simpan konfigurasinya, lalu unduh file config Xray JSON.</p>
-  <div class="note">⚠️ Aplikasi ini belum menyambungkan VPN sendiri. Untuk benar-benar tersambung, core <b>Xray</b> eksternal diperlukan: jalankan Xray dengan file config hasil unduhan, lalu arahkan aplikasi/sistem ke proxy lokal 127.0.0.1:10808. Status di sini bukan bukti VPN tersambung.</div>
+ <div class="glass panel"><h2>VPN VLESS</h2>
+  <p>Impor link <b>vless://</b> milikmu, lalu tekan Connect. Xray core disertakan di aplikasi; saat tersambung, semua sesi akun lewat VPN.</p>
+  <div id="vpnStatus"></div>
   <input type="text" id="vlessInput" placeholder="vless://uuid@server:443?security=tls&type=ws#Nama">
   <button id="btnVlessImport">Impor Link VLESS</button>
-  <div id="vlessList"></div>
+  <div id="vlessList" style="margin-top:14px"></div>
   <div id="vlessDetail"></div>
  </div>
 </section>
 
 <section class="view" id="view-pengaturan">
- <div class="glass panel"><h2>⚙️ Pengaturan</h2>
+ <div class="glass panel"><h2>Pengaturan</h2>
   <label>Nama aplikasi</label><input type="text" id="setName">
   <label>Warna aksen</label>
   <select id="setTheme"><option value="#2fe6c8">Teal</option><option value="#b388ff">Ungu</option><option value="#ff7ab6">Pink</option><option value="#ffd166">Emas</option></select>
   <button id="btnSettings">Simpan Pengaturan</button>
   <button class="danger" id="btnReset">Hapus Semua Data Lokal</button>
-  <p style="margin-top:14px;color:#cfe0e2">Data akun, ruang talk, dan konfigurasi VLESS tersimpan lokal di komputer ini. Sesi login tiap akun terpisah per slot.</p>
+  <p style="margin-top:14px">Data akun, ruang talk, dan konfigurasi VLESS tersimpan lokal di komputer ini. Sesi login tiap akun terpisah per slot.</p>
  </div>
 </section>
 
 <nav class="nav">
- <div data-view="akun" class="on"><span class="ic">👤</span>Akun</div>
- <div data-view="kantor"><span class="ic">🏠</span>Kantor</div>
- <div data-view="monitor"><span class="ic">📈</span>Monitor</div>
- <div data-view="sesi"><span class="ic">⚙️</span>Sesi</div>
- <div data-view="pengaturan"><span class="ic">🛠️</span>Pengaturan</div>
+ <div data-view="akun" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6"/></svg>Akun</div>
+ <div data-view="kantor"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>Kantor</div>
+ <div data-view="monitor"><span class="monitorBtn"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>Monitor</div>
+ <div data-view="sesi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Sesi</div>
+ <div data-view="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Pengaturan</div>
 </nav>
 <script src="app.js"></script>
 </body></html>
