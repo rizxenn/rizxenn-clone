@@ -1,4 +1,6 @@
 name: Build HiMuse Windows
+permissions:
+  contents: write
 on:
   push:
     paths: ['HiMuseWindows/**', '.github/workflows/build-windows-himuse.yml']
