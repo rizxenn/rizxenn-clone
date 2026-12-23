@@ -446,6 +446,21 @@ function showVlessConfig(id) {
     toast('Config tersalin (berisi UUID lengkap).');
   };
 }
+$('#btnVpnLocation').onclick = async () => {
+  const el = $('#vpnLocation');
+  el.innerHTML = '<div class="note">Mengecek lokasi IP keluar…</div>';
+  try {
+    const r = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+    const d = await r.json();
+    const loc = [d.city, d.region, d.country_name].filter(Boolean).join(', ');
+    const verdict = vpnState.connected
+      ? 'VPN tersambung — lokasi di atas adalah lokasi server VPN kamu.'
+      : 'VPN mati — lokasi di atas adalah lokasi aslimu, belum berubah.';
+    el.innerHTML = `<div class="${vpnState.connected ? 'ok' : 'note'}">IP keluar: <b>${esc(d.ip || '-')}</b><br>Lokasi: <b>${esc(loc || '-')}</b>${d.org ? '<br>Jaringan: ' + esc(d.org) : ''}<br>${verdict}</div>`;
+  } catch (e) {
+    el.innerHTML = '<div class="err">Cek lokasi gagal: ' + esc(e.message) + '. Periksa koneksi/VPN lalu coba lagi.</div>';
+  }
+};
 $('#btnVlessImport').onclick = () => {
   try {
     const v = parseVless($('#vlessInput').value);
