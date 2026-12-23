@@ -162,7 +162,7 @@ function openAccountWindow(account) {
   const existing = accountWindows.get(account.id);
   if (existing && !existing.isDestroyed()) { existing.focus(); return existing; }
   const win = new BrowserWindow({
-    width: 1100, height: 800,
+    width: 900, height: 650, minWidth: 640, minHeight: 480,
     title: 'HiMuse — ' + account.name,
     backgroundColor: '#171233',
     webPreferences: {
