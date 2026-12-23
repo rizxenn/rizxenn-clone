@@ -26,11 +26,22 @@ function xrayBinaryPath() {
 }
 
 function xrayConfig(v) {
-  const stream = { network: v.type || 'tcp', security: v.security || 'none' };
-  if (stream.security === 'tls') stream.tlsSettings = { serverName: v.sni || v.server, fingerprint: v.fp || 'chrome' };
-  if (stream.security === 'reality') stream.realitySettings = { serverName: v.sni || v.server, fingerprint: v.fp || 'chrome', publicKey: v.pbk || '', shortId: v.sid || '' };
-  if (stream.network === 'ws') stream.wsSettings = { path: v.path || '/', headers: v.host ? { Host: v.host } : {} };
-  if (stream.network === 'grpc') stream.grpcSettings = { serviceName: String(v.path || '').replace(/^\//, '') };
+  let network = String(v.type || 'tcp').toLowerCase();
+  if (network === 'raw') network = 'tcp';
+  if (network === 'websocket') network = 'ws';
+  const security = String(v.security || 'none').toLowerCase();
+  const stream = { network, security };
+  if (security === 'tls') stream.tlsSettings = { serverName: v.sni || v.host || v.server, fingerprint: v.fp || 'chrome', allowInsecure: !!v.allowInsecure };
+  if (security === 'reality') stream.realitySettings = { serverName: v.sni || v.server, fingerprint: v.fp || 'chrome', publicKey: v.pbk || '', shortId: v.sid || '', spiderX: v.spx || '' };
+  if (network === 'ws') stream.wsSettings = { path: v.path || '/', headers: v.host ? { Host: v.host } : {} };
+  if (network === 'grpc') stream.grpcSettings = { serviceName: v.serviceName || String(v.path || '').replace(/^\//, ''), multiMode: v.mode === 'multi' };
+  if (network === 'httpupgrade') stream.httpupgradeSettings = { path: v.path || '/', host: v.host || '' };
+  if (network === 'xhttp') stream.xhttpSettings = { path: v.path || '/', host: v.host || '', mode: v.mode || 'auto' };
+  if (network === 'kcp') stream.kcpSettings = { header: { type: v.headerType || 'none' }, seed: v.seed || '' };
+  // flow (xtls-rprx-vision) hanya sah untuk tcp + tls/reality; di luar itu Xray menolak config
+  const flowOk = network === 'tcp' && (security === 'tls' || security === 'reality');
+  const user = { id: v.uuid, encryption: v.encryption || 'none' };
+  if (v.flow && flowOk) user.flow = v.flow;
   return {
     log: { loglevel: 'warning' },
     inbounds: [
@@ -40,7 +51,7 @@ function xrayConfig(v) {
     outbounds: [
       { tag: 'proxy', protocol: 'vless',
         settings: { vnext: [{ address: v.server, port: Number(v.port) || 443,
-          users: [{ id: v.uuid, encryption: v.encryption || 'none', flow: v.flow || undefined }] }] },
+          users: [user] }] },
         streamSettings: stream },
       { tag: 'direct', protocol: 'freedom' }
     ]
