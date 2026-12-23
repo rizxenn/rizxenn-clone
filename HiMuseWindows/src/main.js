@@ -33,7 +33,7 @@ function xrayConfig(v) {
   const stream = { network, security };
   if (security === 'tls') stream.tlsSettings = { serverName: v.sni || v.host || v.server, fingerprint: v.fp || 'chrome', allowInsecure: !!v.allowInsecure };
   if (security === 'reality') stream.realitySettings = { serverName: v.sni || v.server, fingerprint: v.fp || 'chrome', publicKey: v.pbk || '', shortId: v.sid || '', spiderX: v.spx || '' };
-  if (network === 'ws') stream.wsSettings = { path: v.path || '/', headers: v.host ? { Host: v.host } : {} };
+  if (network === 'ws') stream.wsSettings = { path: v.path || '/', host: v.host || '' };
   if (network === 'grpc') stream.grpcSettings = { serviceName: v.serviceName || String(v.path || '').replace(/^\//, ''), multiMode: v.mode === 'multi' };
   if (network === 'httpupgrade') stream.httpupgradeSettings = { path: v.path || '/', host: v.host || '' };
   if (network === 'xhttp') stream.xhttpSettings = { path: v.path || '/', host: v.host || '', mode: v.mode || 'auto' };
@@ -50,8 +50,7 @@ function xrayConfig(v) {
     ],
     outbounds: [
       { tag: 'proxy', protocol: 'vless',
-        settings: { vnext: [{ address: v.server, port: Number(v.port) || 443,
-          users: [user] }] },
+        settings: Object.assign({ address: v.server, port: Number(v.port) || 443 }, user),
         streamSettings: stream },
       { tag: 'direct', protocol: 'freedom' }
     ]
@@ -113,7 +112,8 @@ async function vpnConnect(v) {
     xrayProc.on('exit', () => { exited = true; });
     const up = await waitPort(SOCKS_PORT, 8000);
     if (!up || exited) {
-      const detail = stderr.trim().split('\n').slice(-3).join(' ').slice(0, 400);
+      const lines = stderr.trim().split('\n').filter((l) => l && !/\[Info\]|A unified platform/.test(l));
+      const detail = lines.slice(-2).join(' ').slice(0, 600);
       throw new Error('Xray gagal start.' + (detail ? ' ' + detail : ''));
     }
     const ip = await testVpnConnection();

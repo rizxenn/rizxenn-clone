@@ -372,15 +372,14 @@ function xrayConfig(v) {
   const stream = { network: v.type, security: v.security };
   if (v.security === 'tls') stream.tlsSettings = { serverName: v.sni, fingerprint: v.fp };
   if (v.security === 'reality') stream.realitySettings = { serverName: v.sni, fingerprint: v.fp, publicKey: v.pbk, shortId: v.sid };
-  if (v.type === 'ws') stream.wsSettings = { path: v.path, headers: v.host ? { Host: v.host } : {} };
+  if (v.type === 'ws') stream.wsSettings = { path: v.path, host: v.host || '' };
   if (v.type === 'grpc') stream.grpcSettings = { serviceName: v.path.replace(/^\//, '') };
   return {
     log: { loglevel: 'warning' },
     inbounds: [{ tag: 'socks-in', port: 10808, listen: '127.0.0.1', protocol: 'socks', settings: { udp: true } },
                { tag: 'http-in', port: 10809, listen: '127.0.0.1', protocol: 'http' }],
     outbounds: [{ tag: 'proxy', protocol: 'vless',
-      settings: { vnext: [{ address: v.server, port: v.port,
-        users: [{ id: v.uuid, encryption: v.encryption, flow: v.flow || undefined }] }] },
+      settings: { address: v.server, port: v.port, id: v.uuid, encryption: v.encryption, flow: v.flow || undefined },
       streamSettings: stream },
       { tag: 'direct', protocol: 'freedom' }]
   };
