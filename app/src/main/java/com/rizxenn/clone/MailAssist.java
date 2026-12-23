@@ -28,7 +28,9 @@ public class MailAssist implements View.OnClickListener,
                 "Ganti email (buat baru)",
                 "Isi Gmail saya",
                 "Salin email sementara",
-                "Isi otomatis: nyala / mati"
+                "Isi otomatis: nyala / mati",
+                "Isi username",
+                "Isi tanggal lahir"
         };
         new AlertDialog.Builder(act)
                 .setTitle("Email & OTP")
