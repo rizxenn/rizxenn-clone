@@ -58,19 +58,33 @@
 </div></div>
 <div id="mailModal" hidden><div class="card mailCard">
   <b>Email sementara</b>
-  <p style="color:#93a4d4;font-size:13px;line-height:1.5;margin:0">Alamat aktif 24 jam, sama seperti di HP (Alat &gt; Email).</p>
+  <p style="color:#93a4d4;font-size:13px;line-height:1.5;margin:0">Alamat aktif 24 jam, sama seperti di HP (Alat &gt; Email). Buka sesi akun lalu tekan tombol ✉ untuk mengisi email dan kode OTP.</p>
   <div class="mailAddr"><span>Alamat</span><b id="mailAddress">Belum ada</b></div>
   <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
     <button id="mailNew" class="primary">Buat email</button>
     <button id="mailCopy">Salin</button>
     <button id="mailInbox">Cek kotak masuk</button>
     <button id="mailKey">Isi kunci API</button>
+    <button id="mailGmailSet">Simpan Gmail saya</button>
   </div>
   <div id="mailStatus" style="font-size:13px;color:#f5a623"></div>
   <div id="mailList"></div>
   <div id="mailRead" class="mailRead" hidden></div>
   <div class="row"><button id="mailClose">Tutup</button></div>
 </div></div>
+<button id="btnMailFloat" title="Email &amp; OTP" hidden>✉</button>
+<div id="mailMenuModal" hidden><div class="card">
+  <b>Email &amp; OTP</b>
+  <button class="mailMenuItem" data-i="0">Isi email sementara</button>
+  <button class="mailMenuItem" data-i="1">Ambil dan isi kode OTP</button>
+  <button class="mailMenuItem" data-i="2">Ganti email (buat baru)</button>
+  <button class="mailMenuItem" data-i="3">Isi Gmail saya</button>
+  <button class="mailMenuItem" data-i="4">Salin email sementara</button>
+  <button class="mailMenuItem" data-i="5">Isi otomatis: nyala / mati</button>
+  <div class="row"><button id="mailMenuClose">Tutup</button></div>
+</div></div>
+<div id="mxToast" hidden></div>
 <script src="sync.js"></script>
 <script src="app.js"></script>
+<script src="auto.js"></script>
 </body></html>

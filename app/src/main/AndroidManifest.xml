@@ -9,7 +9,7 @@
         <!-- configChanges: putar layar tidak membuat ulang activity, jadi halaman
              dan sesi yang sedang terbuka tidak hilang. -->
         <activity
-            android:name=".ProActivity"
+            android:name=".MailActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode">

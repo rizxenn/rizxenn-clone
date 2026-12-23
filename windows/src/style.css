@@ -26,8 +26,13 @@ button:hover{background:#24336b}.primary{background:linear-gradient(135deg,#f5a6
 .msg button{margin-top:8px;padding:4px 10px;font-size:12px}
 .roomInput{display:flex;gap:10px;padding:14px;background:#101830}
 textarea,input,select{flex:1;background:#0b1020;color:#eef2ff;border:1px solid #2c3f7d;border-radius:10px;padding:10px}
-#modal,#syncModal,#mailModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9}
-#modal[hidden],#syncModal[hidden],#mailModal[hidden],#room[hidden]{display:none}
+#modal,#syncModal,#mailModal,#mailMenuModal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9}
+#modal[hidden],#syncModal[hidden],#mailModal[hidden],#mailMenuModal[hidden],#room[hidden]{display:none}
+#btnMailFloat{position:fixed;right:0;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:#f5a524;color:#1a1205;border:0;font-size:22px;z-index:6;padding:0}
+#btnMailFloat[hidden]{display:none}
+.mailMenuItem{text-align:left}
+#mxToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#16204a;border:1px solid #2c3f7d;border-radius:12px;padding:10px 16px;z-index:20;max-width:80vw}
+#mxToast[hidden]{display:none}
 .mailCard{width:min(560px,92vw);max-height:90vh;overflow:auto}
 .mailAddr{background:#16204a;border:1px solid #24336b;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
 .mailAddr span{color:#93a4d4;font-size:12px}.mailAddr b{word-break:break-all}
