@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>HiMuse — Kantor Virtual AI-mu</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;color:#fff;background:radial-gradient(900px 600px at 15% 0%,#5b3a8e 0%,transparent 60%),radial-gradient(900px 700px at 100% 30%,#0e6b6e 0%,transparent 55%),linear-gradient(160deg,#241447,#123a4a 70%,#0d2f3a);padding:22px 28px 120px}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);border-radius:26px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.circle{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:24px;cursor:pointer;position:relative;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18)}
+.badge{position:absolute;top:-4px;right:-4px;background:#ff5a7a;color:#fff;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.logo{width:74px;height:74px;border-radius:22px;margin:0 auto;display:grid;place-items:center;font-size:38px;font-weight:800;font-style:italic;background:radial-gradient(circle at 50% 40%,#3b2a7a,#12082e);box-shadow:0 0 34px rgba(80,200,255,.55),inset 0 0 22px rgba(120,80,255,.8);color:#6fe3ff}
+h1{text-align:center;font-family:Georgia,serif;font-weight:500;font-size:64px;letter-spacing:1px;margin-top:10px}
+.rule{width:110px;height:5px;border-radius:4px;background:#2fe6c8;margin:14px auto}
+.sub{text-align:center;letter-spacing:6px;color:#cfe9ea;font-size:14px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 22px}
+.q{padding:26px 10px 18px;text-align:center;cursor:pointer;transition:.2s}
+.q:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)}
+.q .ic{font-size:34px;margin-bottom:12px}
+.slot{display:flex;gap:30px;align-items:center;padding:28px 34px}
+.donut{position:relative;width:170px;height:170px;flex:none}
+.donut svg{transform:rotate(-90deg)}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .pct{font-size:40px;font-weight:700}.donut .lbl{color:#cfe9ea}
+.slot h2{font-size:34px;margin-bottom:6px}.slot p{color:#d7ecec}
+.legend{display:flex;gap:22px;margin-top:16px;flex-wrap:wrap}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:7px}
+.tabs{display:flex;gap:44px;align-items:center;margin:34px 6px 6px;font-size:20px}
+.tab{cursor:pointer;color:#c9d8dd;padding-bottom:10px}.tab.on{color:#fff;font-weight:700;border-bottom:4px solid #2fe6c8}
+.search{margin-left:auto;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px}
+.search input{background:none;border:0;outline:0;color:#fff;font-size:16px;width:170px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:22px 6px 16px}
+.head h2{font-family:Georgia,serif;font-weight:500;font-size:36px}
+.pill{border:1px solid rgba(120,230,255,.6);color:#aee9ff;border-radius:999px;padding:7px 18px}
+.card{display:flex;align-items:center;gap:22px;padding:20px 26px;margin-bottom:16px}
+.ava{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:700;border:3px solid #2fe6c8;background:linear-gradient(140deg,#6a4bb5,#0e7c86);flex:none;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:27px}.card p{color:#cfe0e2;margin-top:5px}
+.card .acts{margin-left:auto;display:flex;gap:10px;align-items:center}
+button{border:0;cursor:pointer;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:600;background:linear-gradient(90deg,#2fe6c8,#3aa7ff);color:#06222b}
+button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+button.danger{background:rgba(255,90,122,.18);color:#ffb3c2;border:1px solid rgba(255,90,122,.5)}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;width:min(860px,94vw);display:grid;grid-template-columns:repeat(5,1fr);padding:14px 10px;border-radius:34px;background:rgba(24,16,58,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);z-index:5}
+.nav div{text-align:center;cursor:pointer;color:#c9d8dd;font-size:15px}.nav .ic{font-size:25px;display:block;margin-bottom:4px}
+.nav div.on{color:#fff;font-weight:700}.nav div.on:after{content:'';display:block;width:8px;height:8px;border-radius:50%;background:#2fe6c8;margin:5px auto 0}
+.view{display:none}.view.on{display:block}
+.panel{padding:28px;margin-top:22px}.panel h2{font-family:Georgia,serif;font-weight:500;font-size:32px;margin-bottom:14px}
+textarea,input[type=text],select{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:16px;padding:14px 16px;font-size:16px;outline:0;margin:8px 0 14px}
+textarea{min-height:110px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 16px}
+.checks label{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;cursor:pointer}
+.msg{background:rgba(255,255,255,.09);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.msg small{color:#aee9ff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.stat{padding:24px;text-align:center}.stat b{font-size:40px;display:block}
+.note{color:#ffe1a8;background:rgba(255,180,60,.12);border:1px solid rgba(255,180,60,.4);border-radius:16px;padding:14px 18px;margin:12px 0}
+pre{background:rgba(0,0,0,.35);border-radius:16px;padding:16px;overflow:auto;max-height:280px;font-size:13px}
+.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#0d2f3a;border:1px solid #2fe6c8;padding:13px 26px;border-radius:999px;z-index:9;display:none}
+.empty{text-align:center;color:#cfe0e2;padding:36px}
+</style></head><body>
+<div class="toast" id="toast"></div>
+<div class="top"><div class="circle" id="btnMenu">☰</div><div class="logo">M</div>
+<div class="circle" id="btnBell">🔔<span class="badge" id="bellBadge">1</span></div></div>
+<h1 id="appName">HiMuse</h1><div class="rule"></div><div class="sub">KANTOR VIRTUAL AI-MU</div>
+
+<section class="view on" id="view-akun">
+ <div class="quick">
+  <div class="glass q" data-go="kantor"><div class="ic">📣</div>Broadcast</div>
+  <div class="glass q" data-talk="muse"><div class="ic">💬</div>Muse Talk</div>
+  <div class="glass q" data-talk="agent"><div class="ic">👥</div>Agent Talk</div>
+  <div class="glass q" data-go="fitur"><div class="ic">✨</div>Fitur</div>
+ </div>
+ <div class="glass slot">
+  <div class="donut"><svg width="170" height="170"><circle cx="85" cy="85" r="72" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="17"/><circle id="donutArc" cx="85" cy="85" r="72" fill="none" stroke="#2fe6a8" stroke-width="17" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452"/></svg>
+  <div class="mid"><div class="pct" id="slotPct">0%</div><div class="lbl">terpakai</div></div></div>
+  <div><h2>Total Slot</h2><p id="slotText">0 dari 50 slot</p>
+  <div class="legend"><span><span class="dot" style="background:#2fe6a8"></span><span id="lgUsed">Terpakai 0</span></span>
+  <span><span class="dot" style="background:#ff9f43"></span>Terkunci 0</span>
+  <span><span class="dot" style="background:#35d07f"></span><span id="lgFree">Tersedia 50</span></span></div></div>
+ </div>
+ <div class="tabs">
+  <div class="tab on" data-cat="muse">Akun Muse</div><div class="tab" data-cat="social">Media Sosial</div><div class="tab" data-cat="agent">Agent AI</div>
+  <div class="glass search">🔍<input id="search" placeholder="Cari akun…"></div>
+ </div>
+ <div class="head"><h2 id="listTitle">Akun Muse</h2><span class="pill" id="cardCount">0 kartu</span></div>
+ <div id="accountList"></div>
+ <button id="btnAdd">＋ Tambah Akun</button>
+ <div class="glass panel" id="accountForm" style="display:none">
+  <h2 id="formTitle">Tambah Akun</h2>
+  <input type="text" id="fName" placeholder="Nama akun (mis. Yuuki)">
+  <input type="text" id="fUrl" placeholder="URL layanan (mis. https://muse.ai)">
+  <select id="fCat"><option value="muse">Akun Muse</option><option value="social">Media Sosial</option><option value="agent">Agent AI</option></select>
+  <input type="text" id="fPhoto" placeholder="URL foto (opsional)">
+  <button id="btnSave">Simpan</button> <button class="ghost" id="btnCancel">Batal</button>
+ </div>
+</section>
+
+<section class="view" id="view-kantor">
+ <div class="glass panel"><h2>📣 Broadcast</h2>
+  <p>Pilih akun tujuan. Prompt disalin ke clipboard dan jendela tiap akun dibuka dengan sesi terpisah — tempel prompt di tiap jendela.</p>
+  <div class="checks" id="bcChecks"></div>
+  <textarea id="bcPrompt" placeholder="Tulis prompt untuk semua akun terpilih…"></textarea>
+  <button id="btnBroadcast">Kirim Broadcast</button></div>
+ <div class="glass panel"><h2 id="talkTitle">💬 Muse Talk</h2>
+  <div id="talkMsgs"></div>
+  <textarea id="talkInput" placeholder="Tulis pesan ruang bersama…"></textarea>
+  <button id="btnTalkSend">Kirim ke Ruang</button>
+  <button class="ghost" id="btnTalkBroadcast">Kirim + Broadcast ke Akun Terpilih</button></div>
+</section>
+
+<section class="view" id="view-monitor"><div class="glass panel"><h2>📈 Monitor</h2><div class="stats" id="stats"></div></div></section>
+<section class="view" id="view-sesi"><div class="glass panel"><h2>🗂️ Sesi Aktif</h2><div id="sessionList"></div></div></section>
+
+<section class="view" id="view-fitur">
+ <div class="glass panel"><h2>🛡️ VPN VLESS</h2>
+  <p>Impor link <b>vless://</b> milikmu, simpan konfigurasinya, lalu unduh file config Xray JSON.</p>
+  <div class="note">⚠️ Aplikasi ini belum menyambungkan VPN sendiri. Untuk benar-benar tersambung, core <b>Xray</b> eksternal diperlukan: jalankan Xray dengan file config hasil unduhan, lalu arahkan aplikasi/sistem ke proxy lokal 127.0.0.1:10808. Status di sini bukan bukti VPN tersambung.</div>
+  <input type="text" id="vlessInput" placeholder="vless://uuid@server:443?security=tls&type=ws#Nama">
+  <button id="btnVlessImport">Impor Link VLESS</button>
+  <div id="vlessList"></div>
+  <div id="vlessDetail"></div>
+ </div>
+</section>
+
+<section class="view" id="view-pengaturan">
+ <div class="glass panel"><h2>⚙️ Pengaturan</h2>
+  <label>Nama aplikasi</label><input type="text" id="setName">
+  <label>Warna aksen</label>
+  <select id="setTheme"><option value="#2fe6c8">Teal</option><option value="#b388ff">Ungu</option><option value="#ff7ab6">Pink</option><option value="#ffd166">Emas</option></select>
+  <button id="btnSettings">Simpan Pengaturan</button>
+  <button class="danger" id="btnReset">Hapus Semua Data Lokal</button>
+  <p style="margin-top:14px;color:#cfe0e2">Data akun, ruang talk, dan konfigurasi VLESS tersimpan lokal di komputer ini. Sesi login tiap akun terpisah per slot.</p>
+ </div>
+</section>
+
+<nav class="nav">
+ <div data-view="akun" class="on"><span class="ic">👤</span>Akun</div>
+ <div data-view="kantor"><span class="ic">🏠</span>Kantor</div>
+ <div data-view="monitor"><span class="ic">📈</span>Monitor</div>
+ <div data-view="sesi"><span class="ic">⚙️</span>Sesi</div>
+ <div data-view="pengaturan"><span class="ic">🛠️</span>Pengaturan</div>
+</nav>
+<script src="app.js"></script>
+</body></html>
