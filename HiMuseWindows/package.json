@@ -1,1 +1,23 @@
-{"build":{"appId":"com.rizxenn.himuse","files":["src/**/*","package.json"],"productName":"HiMuse","win":{"artifactName":"HiMuse-Windows.exe","target":"portable"}},"description":"HiMuse — Kantor Virtual AI-mu (Windows)","devDependencies":{"electron":"^33.2.1","electron-builder":"^25.1.8"},"main":"src/main.js","name":"himuse-windows","scripts":{"dist":"electron-builder --win portable","start":"electron ."},"version":"1.0.0"}
+{
+  "name": "himuse-windows",
+  "version": "1.1.0",
+  "description": "HiMuse — Kantor Virtual AI-mu (Windows)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.rizxenn.himuse",
+    "productName": "HiMuse",
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [
+      { "from": "xray", "to": "xray", "filter": ["xray.exe", "geoip.dat", "geosite.dat"] }
+    ],
+    "win": { "target": "portable", "artifactName": "HiMuse-Windows.exe" }
+  }
+}
