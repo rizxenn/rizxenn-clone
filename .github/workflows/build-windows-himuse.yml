@@ -1,0 +1,27 @@
+name: Build HiMuse Windows
+on:
+  push:
+    paths: ['HiMuseWindows/**', '.github/workflows/build-windows-himuse.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: HiMuseWindows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HiMuse-Windows
+          path: HiMuseWindows/dist/HiMuse-Windows.exe
+      - name: Publish to Release latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          files: HiMuseWindows/dist/HiMuse-Windows.exe
