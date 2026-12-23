@@ -166,7 +166,7 @@ $('#btnSend').onclick = async () => {
       const coordPrompt = 'Kamu Koordinator sekaligus Pembimbing Tim pr.social RIZXENN. ' +
         'Karyawanmu:\n' + teamList + '\n\nPerintah pemilik: ' + prompt + '\n\n' +
         'Aturan pemilik: karyawan baru fokus pasti pr.social, tidak langsung kerja (kenalan, siapkan akun miliknya sendiri dengan panduan, belajar aturan, tugas latihan, kamu cek, baru siap kerja). ' +
-        'Tidak berpatokan ke $0,0020, intinya semua tugas selesai, setelah itu browser boleh ditutup.\n' +
+        'Aturan pemilik (skill pr.social): hanya kerjakan tugas bayaran >= $0,0020, hanya Instagram kecuali pemilik bilang platform lain. Kalau hanya ada 2 tugas yang memenuhi syarat atau tidak ada sama sekali, berhenti dan tutup browser. Urutan bayaran tertinggi dulu (Comment, lalu Follow, lalu Like); Like $0,001 tidak dikerjakan. Jangan bot otomatis Follow/Like/Comment pakai cookie, jangan multi-akun untuk tugas yang sama, jangan tugas massal tanpa jeda (akun pernah dibatasi). Simpan bukti screenshot bila diminta. Laporkan akun yang diikuti/disukai dan hitungan: dikirim verifikasi, dibayar, ditinjau.\n' +
         'Balas HANYA pembagian tugas, satu baris per karyawan dengan format persis: NAMA: tugasnya. Tanpa pembuka/penutup.';
       addMsg('ai', 'Koordinator membagi tugas...', 'Mengirim perintah ke ' + coord.name + ' sebagai koordinator.');
       const plan = await sendTo(coord, coordPrompt);
@@ -177,7 +177,7 @@ $('#btnSend').onclick = async () => {
         const task = line ? line.slice(line.indexOf(':') + 1).trim() : prompt;
         const workerPrompt = 'Kamu Karyawan pr.social di Tim RIZXENN, dibimbing koordinator. Fokusmu pasti pr.social. ' +
           'Kalau kamu karyawan baru, laporkan tahap onboarding-mu dulu dan jangan langsung mengerjakan tugas besar. ' +
-          'Aturan pemilik: tidak berpatokan ke $0,0020, intinya semua tugas selesai, setelah itu browser boleh ditutup.\n\nTugas dari koordinator: ' + task +
+          'Aturan pemilik (skill pr.social): hanya kerjakan tugas bayaran >= $0,0020, hanya Instagram kecuali pemilik bilang platform lain. Kalau hanya ada 2 tugas yang memenuhi syarat atau tidak ada sama sekali, berhenti dan tutup browser. Urutan bayaran tertinggi dulu (Comment, lalu Follow, lalu Like); Like $0,001 tidak dikerjakan. Jangan bot otomatis Follow/Like/Comment pakai cookie, jangan multi-akun untuk tugas yang sama, jangan tugas massal tanpa jeda (akun pernah dibatasi). Simpan bukti screenshot bila diminta. Laporkan akun yang diikuti/disukai dan hitungan: dikirim verifikasi, dibayar, ditinjau.\n\nTugas dari koordinator: ' + task +
           '\n\nLaporkan: selesai apa, buktinya apa, yang belum selesai apa.';
         try { const r = await sendTo(w, workerPrompt); addMsg('ai', w.name + ' (Karyawan pr.social)', r); results.push(w.name + ':\n' + r); }
         catch (e) { addMsg('ai', w.name + ' (Karyawan pr.social)', 'Gagal: ' + e.message); results.push(w.name + ': GAGAL ' + e.message); }
@@ -199,7 +199,7 @@ $('#btnSend').onclick = async () => {
 // Mode Tim: tampilkan panel + checklist onboarding karyawan pr.social
 const ONBOARDING = ['Kenalan, nama dicatat, fokus dikunci pr.social','Siapkan akun pr.social miliknya sendiri dengan panduan koordinator',
   'Lengkapi profil pr.social','Hubungkan akun sosial miliknya sendiri sampai status Bekerja',
-  'Belajar aturan: semua tugas selesai, setelah itu browser boleh ditutup','Tugas latihan kecil, hasil dicek koordinator','Siap kerja'];
+  'Belajar aturan skill pr.social: hanya tugas >= $0,0020, Instagram saja, berhenti bila hanya 2/tidak ada tugas memenuhi syarat, tanpa bot cookie','Tugas latihan kecil, hasil dicek koordinator','Siap kerja'];
 function renderTeam() {
   const tim = document.querySelector('input[name="mode"]:checked').value === 'tim';
   $('#teamPanel').hidden = !tim;
