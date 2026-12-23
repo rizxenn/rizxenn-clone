@@ -7,10 +7,20 @@ try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { S = {}; }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const view = $('#view');
 
+function ask(label, value) {
+  return new Promise(done => {
+    const d = $('#ask'), i = $('#askInput');
+    $('#askLabel').textContent = label; i.value = value || ''; d.returnValue = '';
+    d.addEventListener('close', () => done(d.returnValue === 'ok' ? i.value : null), { once: true });
+    d.showModal(); i.select();
+  });
+}
+
 function go(raw) {
   let url = String(raw || '').trim();
   if (!url) return;
-  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if (!/^https?:\/\//i.test(url)) url = /^[^\s]+\.[a-z]{2,}(?:[\/:?#]|$)/i.test(url)
+    ? 'https://' + url : 'https://www.google.com/search?q=' + encodeURIComponent(url);
   view.src = url;
 }
 $('#addr').addEventListener('keydown', e => { if (e.key === 'Enter') go(e.target.value); });
@@ -19,7 +29,16 @@ $('#btnFwd').onclick = () => { if (view.canGoForward()) view.goForward(); };
 $('#btnReload').onclick = () => view.reload();
 view.addEventListener('did-navigate', e => { $('#addr').value = e.url; S.lastUrl = e.url; save(); });
 view.addEventListener('did-navigate-in-page', e => { $('#addr').value = e.url; S.lastUrl = e.url; save(); });
-view.addEventListener('new-window', e => { e.preventDefault(); go(e.url); });
+view.addEventListener('did-start-loading', () => document.body.classList.add('loading'));
+view.addEventListener('did-stop-loading', () => document.body.classList.remove('loading'));
+view.addEventListener('did-fail-load', e => {
+  if (e.isMainFrame && e.errorCode !== -3) mxToast('Halaman gagal dimuat. Cek alamat atau internet.');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $('#mailModal').hidden = true; $('#mailMenuModal').hidden = true; }
+  if (e.ctrlKey && e.key.toLowerCase() === 'l') { e.preventDefault(); $('#addr').select(); }
+  if (e.key === 'F5') { e.preventDefault(); view.reload(); }
+});
 go(S.lastUrl || 'https://muse.ai');
 
 // ---- Email sementara (sama seperti panel di RIZXENN Clone Windows) ----
@@ -75,8 +94,8 @@ $('#mailInbox').onclick = async () => {
     mailStatus(mailMessages.length ? mailMessages.length + ' pesan.' : 'Belum ada pesan.');
   } catch (e) { mailStatus('Gagal: ' + e.message); }
 };
-$('#mailKey').onclick = () => {
-  const k = prompt('Kunci API fake-email.pro (kosongkan untuk pakai kunci tertanam):', S.mailKey || '');
+$('#mailKey').onclick = async () => {
+  const k = await ask('Kunci API fake-email.pro (kosongkan untuk pakai kunci tertanam):', S.mailKey || '');
   if (k === null) return;
   S.mailKey = k.trim(); save(); mailStatus(S.mailKey ? 'Kunci disimpan.' : 'Memakai kunci tertanam.');
 };

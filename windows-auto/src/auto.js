@@ -148,8 +148,8 @@ document.querySelectorAll('.mailMenuItem').forEach(b=>b.onclick=()=>{
 });
 /* tambahan di panel Email Sementara */
 function renderGmailBtn(){$('#mailGmailSet').textContent=S.gmail?'Gmail: '+S.gmail:'Simpan Gmail saya'}
-$('#mailGmailSet').onclick=()=>{
-  const g=prompt('Gmail saya',S.gmail||'');
+$('#mailGmailSet').onclick=async()=>{
+  const g=await ask('Gmail saya',S.gmail||'');
   if(g===null)return;
   S.gmail=g.trim();save();renderGmailBtn();
 };
@@ -184,13 +184,13 @@ function renderProfileBtns(){
   $('#mailUserSet').textContent='Username: '+(S.uname||'otomatis');
   $('#mailBirthSet').textContent='Tanggal lahir: '+(S.birth?S.birth.split('-').reverse().join('-'):'belum diisi');
 }
-$('#mailUserSet').onclick=()=>{
-  const u=prompt('Username (kosongkan agar dibuat otomatis)',S.uname||'');
+$('#mailUserSet').onclick=async()=>{
+  const u=await ask('Username (kosongkan agar dibuat otomatis)',S.uname||'');
   if(u===null)return;
   S.uname=u.trim();save();renderProfileBtns();
 };
-$('#mailBirthSet').onclick=()=>{
-  const t=prompt('Tanggal lahir (HH-BB-TTTT, mis. 17-08-1998)',S.birth?S.birth.split('-').reverse().join('-'):'');
+$('#mailBirthSet').onclick=async()=>{
+  const t=await ask('Tanggal lahir (HH-BB-TTTT, mis. 17-08-1998)',S.birth?S.birth.split('-').reverse().join('-'):'');
   if(t===null)return;
   if(!t.trim()){S.birth='';save();renderProfileBtns();return}
   const v=mxParseDate(t);

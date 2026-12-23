@@ -13,9 +13,9 @@
 <button id="btnMailFloat" title="Email &amp; OTP">✉</button>
 <div id="mailModal" hidden><div class="card mailCard">
   <b>Email sementara</b>
-  <p style="color:#93a4d4;font-size:13px;line-height:1.5;margin:0">Alamat aktif 24 jam. Buka halaman pendaftaran lalu tekan tombol ✉ untuk mengisi email, kode OTP, username, dan tanggal lahir.</p>
+  <p class="note">Alamat aktif 24 jam. Buka halaman pendaftaran lalu tekan tombol ✉ untuk mengisi email, kode OTP, username, dan tanggal lahir.</p>
   <div class="mailAddr"><span>Alamat</span><b id="mailAddress">Belum ada</b></div>
-  <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+  <div class="row" style="justify-content:flex-start">
     <button id="mailNew" class="primary">Buat email</button>
     <button id="mailCopy">Salin</button>
     <button id="mailInbox">Cek kotak masuk</button>
@@ -24,7 +24,7 @@
     <button id="mailUserSet">Username: otomatis</button>
     <button id="mailBirthSet">Tanggal lahir: belum diisi</button>
   </div>
-  <div id="mailStatus" style="font-size:13px;color:#f5a623"></div>
+  <div id="mailStatus" role="status"></div>
   <div id="mailList"></div>
   <div id="mailRead" class="mailRead" hidden></div>
   <div class="row"><button id="mailClose">Tutup</button></div>
@@ -41,7 +41,12 @@
   <button class="mailMenuItem" data-i="7">Isi tanggal lahir</button>
   <div class="row"><button id="mailMenuClose">Tutup</button></div>
 </div></div>
-<div id="mxToast" hidden></div>
+<dialog id="ask"><form method="dialog">
+  <label id="askLabel" for="askInput"></label><input id="askInput" autocomplete="off">
+  <div class="row"><button value="ok" class="primary">Simpan</button><button value="no" formnovalidate>Batal</button></div>
+</form></dialog>
+<div id="mxToast" role="status" hidden></div>
 <script src="app.js"></script>
 <script src="auto.js"></script>
+<script src="panel.js"></script>
 </body></html>

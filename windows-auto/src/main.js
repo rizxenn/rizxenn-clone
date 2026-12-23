@@ -40,6 +40,10 @@ ipcMain.handle('rz:mail', async (_e, cmd, args, keyOverride) => {
     return { ok: false, body: String(e && e.message || e) };
   }
 });
-app.whenReady().then(createWindow);
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => app.quit());
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
