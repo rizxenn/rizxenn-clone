@@ -177,6 +177,17 @@ function openAccountWindow(account) {
       .setProxy({ proxyRules: 'socks5://127.0.0.1:' + SOCKS_PORT, proxyBypassRules: '<local>' }).catch(() => {});
   }
   win.loadURL(account.url || 'https://muse.ai');
+  // Kalau halaman muter terus lebih dari 25 detik, muat ulang otomatis sekali.
+  let loadTimer = setTimeout(() => { if (!win.isDestroyed()) win.webContents.reload(); }, 25000);
+  win.webContents.on('did-finish-load', () => { clearTimeout(loadTimer); });
+  win.webContents.on('did-fail-load', (_e, code, desc) => {
+    if (code !== -3 && !win.isDestroyed()) {
+      win.webContents.executeJavaScript(
+        "document.body.innerHTML='<div style=\"font-family:sans-serif;color:#fff;background:#171233;padding:40px\">Gagal memuat: " +
+        desc.replace(/'/g, '') + "<br><br><button onclick=\"location.reload()\" style=\"padding:10px 22px;font-size:16px\">Muat Ulang</button></div>'"
+      ).catch(() => {});
+    }
+  });
   win.on('focus', () => sendStatus(account.id, 'kerja'));
   win.on('blur', () => { if (!win.isDestroyed()) sendStatus(account.id, 'santai'); });
   win.on('closed', () => { accountWindows.delete(account.id); sendStatus(account.id, 'offline'); });
