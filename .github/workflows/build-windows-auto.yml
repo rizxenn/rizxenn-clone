@@ -31,7 +31,7 @@ jobs:
         run: |
           curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-64.zip
           mkdir -p windows-auto/xray
-          tar -xf xray.zip -C windows-auto/xray
+          python -m zipfile -e xray.zip windows-auto/xray
       - name: Build portable EXE
         working-directory: windows-auto
         run: |
