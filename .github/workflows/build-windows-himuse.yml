@@ -1,10 +1,10 @@
 name: Build HiMuse Windows
-permissions:
-  contents: write
 on:
   push:
     paths: ['HiMuseWindows/**', '.github/workflows/build-windows-himuse.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -16,6 +16,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Download Xray core (official XTLS release)
+        shell: pwsh
+        run: |
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/XTLS/Xray-core/releases/latest" -Headers @{ "User-Agent" = "HiMuse-Build" }
+          $asset = $rel.assets | Where-Object { $_.name -eq "Xray-windows-64.zip" } | Select-Object -First 1
+          if (-not $asset) { throw "Xray-windows-64.zip tidak ditemukan di rilis resmi Xray-core" }
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile xray.zip
+          New-Item -ItemType Directory -Force -Path xray | Out-Null
+          Expand-Archive -Path xray.zip -DestinationPath xray-extract -Force
+          Copy-Item xray-extract/xray.exe xray/xray.exe -Force
+          if (Test-Path xray-extract/geoip.dat) { Copy-Item xray-extract/geoip.dat xray/geoip.dat -Force }
+          if (Test-Path xray-extract/geosite.dat) { Copy-Item xray-extract/geosite.dat xray/geosite.dat -Force }
+          Remove-Item xray.zip, xray-extract -Recurse -Force
+          Get-ChildItem xray
       - run: npm install
       - run: npm run dist
       - uses: actions/upload-artifact@v4
