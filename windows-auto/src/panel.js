@@ -94,3 +94,25 @@ $('#pClear').onclick = () => {
 };
 render();
 })();
+
+/* ---------- VPN VLESS ---------- */
+(() => {
+const s = document.createElement('section');
+s.innerHTML = `<h2>VPN VLESS</h2><input id="vLink" type="password" placeholder="Tempel link vless://" spellcheck="false">
+<div class="row"><button id="vOn" class="primary">Sambungkan</button><button id="vOff">Putuskan</button></div>
+<div id="vState" class="note" role="status">Tidak tersambung.</div>`;
+$('#btnMailFloat').after(s);
+const state = t => { $('#vState').textContent = t; };
+$('#vLink').value = S.vless || '';
+$('#vOn').onclick = async () => {
+  S.vless = $('#vLink').value.trim(); save();
+  if (!S.vless) return state('Tempel link vless:// dulu.');
+  $('#vOn').disabled = true; state('Menyambungkan…');
+  const r = await window.rzNative.vpnOn(S.vless);
+  $('#vOn').disabled = false;
+  if (r.ok) { state('Tersambung. IP halaman: ' + r.ip); view.reload(); }
+  else state('Gagal: ' + r.error + ' Halaman diblokir sampai kamu tekan Putuskan.');
+};
+$('#vOff').onclick = async () => { await window.rzNative.vpnOff(); state('Tidak tersambung.'); view.reload(); };
+window.rzNative.onVpnDown(() => state('VPN terputus. Sambungkan lagi atau tekan Putuskan.'));
+})();

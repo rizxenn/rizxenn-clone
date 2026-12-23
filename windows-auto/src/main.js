@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('path');
+require('./vpn');
 
 let win;
 function createWindow() {
