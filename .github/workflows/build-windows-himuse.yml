@@ -19,7 +19,7 @@ jobs:
       - name: Download Xray core (official XTLS release)
         shell: pwsh
         run: |
-          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/XTLS/Xray-core/releases/latest" -Headers @{ "User-Agent" = "HiMuse-Build" }
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/XTLS/Xray-core/releases/tags/v26.12.22" -Headers @{ "User-Agent" = "HiMuse-Build" }
           $asset = $rel.assets | Where-Object { $_.name -eq "Xray-windows-64.zip" } | Select-Object -First 1
           if (-not $asset) { throw "Xray-windows-64.zip tidak ditemukan di rilis resmi Xray-core" }
           Invoke-WebRequest -Uri $asset.browser_download_url -OutFile xray.zip
