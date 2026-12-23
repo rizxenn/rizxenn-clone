@@ -4,7 +4,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebView;
 
 /** Hasil menjalankan kode di halaman sesi dikirim balik ke mxDone() di auto.js. */
-public class MailReply implements ValueCallback<Object> {
+public class MailReply implements ValueCallback {
     public WebView ui;
     public String id;
 
