@@ -26,6 +26,12 @@ jobs:
           im.save('windows-auto/assets/icon.png')
           im.save('windows-auto/assets/icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])
           PY
+      - name: Unduh Xray-core untuk VPN VLESS
+        shell: bash
+        run: |
+          curl -fsSL -o xray.zip https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-64.zip
+          mkdir -p windows-auto/xray
+          unzip -o xray.zip -d windows-auto/xray
       - name: Build portable EXE
         working-directory: windows-auto
         run: |
